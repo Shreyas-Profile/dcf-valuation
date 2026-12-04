@@ -7,6 +7,9 @@
 <meta name="description" content="How the DCF valuation app works, where its data comes from, and who built it.">
 <meta name="theme-color" content="#0b0d10">
 <script src="/js/theme.js?v=1"></script>
+<link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
@@ -71,7 +74,7 @@
 </nav>
 
 <script type="module">
-import { lastTicker, wireNav, pct } from "/js/data.js?v=3";
+import { lastTicker, wireNav, pct } from "/js/data.js?v=4";
 const t = lastTicker();
 wireNav(t);
 
@@ -84,7 +87,7 @@ const n = api ? Object.values(api.companies || {}).filter((c) => c.marketCap && 
 const when = api?.updated ? new Date(api.updated).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "–";
 document.getElementById("data").innerHTML =
   row(`Risk-free rate (US 10Y)${tag(ok)}`, ok ? pct(api.riskFree, 2) : "saved") +
-  row(`Market cap, shares, beta${tag(n === 5)}`, `${n}/5 companies live`) +
+  row(`Market cap, shares, beta${tag(n === 7)}`, `${n}/7 companies live`) +
   row("Last updated", when) +
   row("Forecasts", "Excel models") +
   `<p class="label" style="margin-top:10px">Live data comes from Yahoo Finance (delayed). If it's down, the app uses the values saved in the spreadsheet.</p>`;

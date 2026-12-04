@@ -7,6 +7,9 @@
 <meta name="description" content="Review and save your DCF valuation.">
 <meta name="theme-color" content="#0b0d10">
 <script src="/js/theme.js?v=1"></script>
+<link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
@@ -94,11 +97,11 @@
 </nav>
 
 <script type="module">
-import { loadAll, usd, signedPct, pct, lastTicker, rememberTicker, wireNav } from "/js/data.js?v=3";
+import { loadAll, usd, signedPct, pct, lastTicker, rememberTicker, wireNav } from "/js/data.js?v=4";
 import { runDcf } from "/js/dcf.js?v=2";
-import { sandboxChanges, sandboxBase, hasSandbox } from "/js/sandbox.js?v=1";
+import { sandboxChanges, sandboxBase, hasSandbox } from "/js/sandbox.js?v=2";
 import { byId, runScenario, STRENGTHS } from "/js/scenarios.js?v=2";
-import { getMe, googleButton, snapshot, getCurrent, setCurrent, saveValuation, esc } from "/js/account.js?v=2";
+import { getMe, googleButton, snapshot, getCurrent, setCurrent, saveValuation, esc } from "/js/account.js?v=3";
 
 const $ = (id) => document.getElementById(id);
 const t = lastTicker();
@@ -107,10 +110,10 @@ wireNav(t);
 $("back").href = `/analysis?t=${t}`;
 $("keep").href = `/company?t=${t}#sandbox`;
 
-const LABELS = { growthStart: "Revenue growth (year 1)", growthStep: "Growth change / yr", ebitMargin: "EBIT margin", daPct: "D&A % of revenue",
+const LABELS = { growthStart: "Revenue growth (year 1)", growthStep: "Growth change / yr", ebitMargin: "EBIT margin (year 1)", marginStep: "Margin change / yr", daPct: "D&A % of revenue",
   capexStart: "CapEx % of revenue (year 1)", capexStep: "CapEx change / yr", tax: "Tax rate", riskFree: "Risk-free rate", beta: "Beta",
   erp: "Equity risk premium", terminalGrowth: "Terminal growth", waccOverride: "WACC (set directly)" };
-const fmt = (k, v) => k === "beta" ? v.toFixed(2) : (k === "growthStep" || k === "capexStep") ? (v >= 0 ? "+" : "−") + Math.abs(v * 100).toFixed(2) + " pp" : pct(v, 2);
+const fmt = (k, v) => k === "beta" ? v.toFixed(2) : (k === "growthStep" || k === "capexStep" || k === "marginStep") ? (v >= 0 ? "+" : "−") + Math.abs(v * 100).toFixed(2) + " pp" : pct(v, 2);
 
 let data, co, summary;
 try {
@@ -193,7 +196,7 @@ function showAccount(user) {
 }
 showAccount(await getMe());
 </script>
-<script type="module" src="/js/flow.js?v=2"></script>
+<script type="module" src="/js/flow.js?v=3"></script>
 <script type="module" src="/js/chat.js?v=1" data-bottom="84"></script>
 </body>
 </html>

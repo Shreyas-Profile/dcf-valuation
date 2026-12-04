@@ -4,7 +4,7 @@
 // Cached at the edge for 30 minutes. Any field that can't be fetched is simply left out,
 // and the page falls back to the value saved in the spreadsheet.
 
-const TICKERS = ["MSFT", "GOOG", "AAPL", "META", "NVDA"];
+const TICKERS = ["MSFT", "GOOG", "AAPL", "META", "NVDA", "AMZN", "ORCL"];
 const TTL_SECONDS = 1800;
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36";
 
@@ -37,7 +37,7 @@ const num = (x) => (typeof x === "number" && isFinite(x) && x > 0 ? x : undefine
 
 export async function onRequestGet({ request, waitUntil }) {
   const cache = caches.default;
-  const key = new Request(new URL("/api/fundamentals", request.url).toString());
+  const key = new Request(new URL("/api/fundamentals?v=2", request.url).toString());
   const hit = await cache.match(key);
   if (hit) return hit;
 

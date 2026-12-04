@@ -7,6 +7,9 @@
 <meta name="description" content="See how interest rates, recessions, tax changes and other world events change a company's DCF value.">
 <meta name="theme-color" content="#0b0d10">
 <script src="/js/theme.js?v=1"></script>
+<link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
@@ -107,10 +110,10 @@
 </nav>
 
 <script type="module">
-import { loadAll, ORDER, usd, usd0, signedPct, rememberTicker, lastTicker, wireNav } from "/js/data.js?v=3";
+import { loadAll, ORDER, usd, usd0, signedPct, rememberTicker, lastTicker, wireNav } from "/js/data.js?v=4";
 import { SCENARIOS, GROUPS, STRENGTHS, byId, runScenario, describe, picture } from "/js/scenarios.js?v=2";
-import { sandboxChanges, loadSandbox, hasSandbox } from "/js/sandbox.js?v=1";
-import { loadMacro, saveMacro, getPrefs } from "/js/account.js?v=2";
+import { sandboxChanges, loadSandbox, hasSandbox } from "/js/sandbox.js?v=2";
+import { loadMacro, saveMacro, getPrefs } from "/js/account.js?v=3";
 import { runDcf } from "/js/dcf.js?v=2";
 
 const $ = (id) => document.getElementById(id);
@@ -255,7 +258,7 @@ try {
   $("title").textContent = "Macro scenarios";
 }
 </script>
-<script type="module" src="/js/flow.js?v=2"></script>
+<script type="module" src="/js/flow.js?v=3"></script>
 <script type="module" src="/js/chat.js?v=1" data-bottom="84"></script>
 </body>
 </html>

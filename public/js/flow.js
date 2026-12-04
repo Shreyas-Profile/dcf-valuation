@@ -17,7 +17,7 @@ const NEXT_TEXT = {
   analysis: "Next: save your valuation",
 };
 
-const ORDER = ["MSFT", "AAPL", "GOOGL", "NVDA", "META"];
+const ORDER = ["MSFT", "AAPL", "GOOGL", "NVDA", "META", "AMZN", "ORCL"];
 function ticker() {
   const q = (new URLSearchParams(location.search).get("t") || "").toUpperCase();
   if (ORDER.includes(q)) return q;

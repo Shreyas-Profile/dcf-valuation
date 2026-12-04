@@ -4,7 +4,6 @@
    "ticker": "MSFT",
    "liveTicker": "MSFT",
    "name": "Microsoft",
-   "units": "USD millions",
    "historical": {
     "years": [
      "FY2021",
@@ -138,181 +137,26 @@
     "terminalGrowth": 0.0275
    },
    "savedLive": {
-    "marketCap": 3737269.26147,
+    "marketCap": 3519687.718225,
     "shares": 7426.194,
-    "beta": 1.0442,
-    "riskFree": 0.051210000000000006
+    "beta": 1.0568,
+    "riskFree": 0.04934
    },
    "excel": {
-    "wacc": 0.09590738528090592,
-    "sharePrice": 371.88489082507135,
-    "enterpriseValue": 2831109.3449358
+    "wacc": 0.0944815435202636,
+    "sharePrice": 381.4133725172951,
+    "enterpriseValue": 2901869.698507702
    },
    "notes": {
-    "margin": "The EBIT Margin is based on Microsoft's FY2021–FY2025 historical average. Operating margins have consistently held in the 40%–47% range in the past 5 years. The current average margin is around ~27% within Microsoft's peer group of Alphabet (~33%), Apple (~33%), Oracle (~33%), Salesforce (~22%), and Amazon (~12.1%), showing that Microsoft has a stable and high-margin operating business model compared to its peers.",
-    "growth": "The Revenue Growth is based on Microsoft's FY2021-FY2025 historical average, with a gradual 0.5 percentage point decline over the 10-year forecast as the company transitions from its high growth phase into its maturity period, approaching closer to the terminal growth rate.",
-    "reinvestment": "The D&A and CapEx margins are based on  Microsoft's FY2021-FY2025 historical average. D&A margins are kept static for simplicity, whilst CapEx margins start high to depict a high-CapEx intensive envrionment, and gradually decrease by 0.75 percentage points annually to reflect the company's transition towards a mature and less investment heavy period, where growth CapEx is virtually zero and maintenance CapEx slowly converges towards D&A."
-   }
-  },
-  "GOOGL": {
-   "ticker": "GOOGL",
-   "liveTicker": "GOOG",
-   "name": "Alphabet",
-   "units": "USD millions",
-   "historical": {
-    "years": [
-     "FY2021",
-     "FY2022",
-     "FY2023",
-     "FY2024",
-     "FY2025"
-    ],
-    "revenue": [
-     257637.0,
-     282836.0,
-     307394.0,
-     350018.0,
-     402836.0
-    ],
-    "ebit": [
-     78714.0,
-     74842.0,
-     84293.0,
-     112390.0,
-     129039.0
-    ],
-    "da": [
-     12441.0,
-     15928.0,
-     11946.0,
-     15311.0,
-     21136.0
-    ],
-    "capex": [
-     24640.0,
-     31485.0,
-     32251.0,
-     52535.0,
-     91447.0
-    ]
-   },
-   "forecastYears": [
-    "FY2026",
-    "FY2027",
-    "FY2028",
-    "FY2029",
-    "FY2030",
-    "FY2031",
-    "FY2032",
-    "FY2033",
-    "FY2034",
-    "FY2035"
-   ],
-   "drivers": {
-    "growth": [
-     0.1771399734049607,
-     0.1721399734049607,
-     0.1671399734049607,
-     0.1621399734049607,
-     0.1571399734049607,
-     0.1521399734049607,
-     0.14713997340496068,
-     0.14213997340496068,
-     0.13713997340496067,
-     0.13213997340496067
-    ],
-    "ebitMargin": [
-     0.29715557155354916,
-     0.29715557155354916,
-     0.29715557155354916,
-     0.29715557155354916,
-     0.29715557155354916,
-     0.29715557155354916,
-     0.29715557155354916,
-     0.29715557155354916,
-     0.29715557155354916,
-     0.29715557155354916
-    ],
-    "daPct": [
-     0.047935567092003056,
-     0.047935567092003056,
-     0.047935567092003056,
-     0.047935567092003056,
-     0.047935567092003056,
-     0.047935567092003056,
-     0.047935567092003056,
-     0.047935567092003056,
-     0.047935567092003056,
-     0.047935567092003056
-    ],
-    "capexPct": [
-     0.13779502510693206,
-     0.12879502510693205,
-     0.11979502510693206,
-     0.11079502510693207,
-     0.10179502510693207,
-     0.09279502510693208,
-     0.08379502510693208,
-     0.07479502510693209,
-     0.0657950251069321,
-     0.056795025106932094
-    ],
-    "nwc": [
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    "tax": [
-     0.21,
-     0.21,
-     0.21,
-     0.21,
-     0.21,
-     0.21,
-     0.21,
-     0.21,
-     0.21,
-     0.21
-    ]
-   },
-   "balance": {
-    "debt": 150330.0,
-    "cash": 265100.0
-   },
-   "rates": {
-    "erp": 0.0446,
-    "creditSpread": 0.0055,
-    "terminalGrowth": 0.0275
-   },
-   "savedLive": {
-    "marketCap": 3456335.16,
-    "shares": 12294.0,
-    "beta": 1.2142,
-    "riskFree": 0.051210000000000006
-   },
-   "excel": {
-    "wacc": 0.1028390078737809,
-    "sharePrice": 252.01142974629346,
-    "enterpriseValue": 2983458.5173009317
-   },
-   "notes": {
-    "margin": "The EBIT Margin is based on Alphabet's FY2021–FY2025 historical average. Operating margins have fluctuated  roughly between the 25%–33% range during the past 5 years, recently sitting on the upper end as seen in Q3 2026 reports (31.8%). A middle ground was chosen to compensate for this unpredictability, and to  balance between Alphabet's steady revenue streams  and heavy AI investment.",
-    "growth": "The Revenue Growth is based on Alphabet's FY2021-FY2025 historical average, with a gradual 0.5 percentage point decline over the 10-year forecast as the company transitions from its high growth phase into its maturity period, approaching closer to the terminal growth rate.",
-    "reinvestment": "The D&A and CapEx margins are based on  Alphabet's FY2021-FY2025 historical average. D&A margins are kept static for simplicity, whilst CapEx margins start high to depict a high-CapEx intensive envrionment, and gradually decrease by 0.9 percentage points annually to reflect the company's transition towards a mature and less investment heavy period, where growth CapEx is virtually zero and maintenance CapEx slowly converges towards D&A."
+    "margin": "The EBIT Margin is based on Microsoft's FY2021\u2013FY2025 historical average. Operating margins have consistently held in the 40%\u201347% range in the past 5 years. The current average margin is around ~27% within Microsoft's peer group of Alphabet (~33%), Apple (~33%), Oracle (~33%), Salesforce (~22%), and Amazon (~12.1%), showing that Microsoft has a stable and high-margin operating business model compared to its peers.",
+    "growth": "The Revenue Growth is based on Microsoft's FY2021-FY2025 historical average, with a gradual 0.5 percentage point decline annually over the 10-year forecast as the company transitions from its high growth phase into its maturity period, approaching closer to the terminal growth rate.",
+    "reinvestment": "The D&A and CapEx margins are based on Microsoft's FY2021-FY2025 historical average. D&A margins are kept static for simplicity, whilst CapEx margins start high to depict a high-CapEx intensive environment, and gradually decrease by 0.75 percentage points annually to reflect the company's transition towards a mature and less investment heavy period, where growth CapEx is virtually zero and maintenance CapEx slowly converges towards D&A."
    }
   },
   "AAPL": {
    "ticker": "AAPL",
    "liveTicker": "AAPL",
    "name": "Apple",
-   "units": "USD millions",
    "historical": {
     "years": [
      "FY2021",
@@ -446,27 +290,26 @@
     "terminalGrowth": 0.0275
    },
    "savedLive": {
-    "marketCap": 5118522.986382,
+    "marketCap": 5096144.8824,
     "shares": 14532.18,
-    "beta": 1.0721,
-    "riskFree": 0.051210000000000006
+    "beta": 1.0705,
+    "riskFree": 0.04934
    },
    "excel": {
-    "wacc": 0.09804289529831402,
-    "sharePrice": 156.27250787049417,
-    "enterpriseValue": 2308740.213425438
+    "wacc": 0.09610574519184531,
+    "sharePrice": 161.20730718710007,
+    "enterpriseValue": 2380453.605358232
    },
    "notes": {
-    "margin": "The EBIT Margin is based on Apple's FY2021–FY2025 historical average. Operating margins have remained steady between the 30%–32% range during the past 5 years, recently sitting on the upper end as seen in Q4 2026 reports (31.1%). A middle ground was chosen to provide basis for Apple's mix of high operating margin within its services, and low margin within its physcial products.",
-    "growth": "The Revenue Growth is based on Apple's FY2021-FY2025 historical average, with a gradual 0.1 percentage point decline over the 10-year forecast as the company transitions from its high growth phase into its maturity period, approaching closer to the terminal growth rate.",
-    "reinvestment": "The D&A and CapEx margins are based on  Apple's FY2021-FY2025 historical average. D&A margins are kept static for simplicity, whilst CapEx margins start low to depict a an asset-light operating model, and gradually increase by 0.03 percentage points annually to reflect expanding infrastructure, growing retail presence, and supply chain investments, before maintenance CapEx eventually converges towards D&A in the maturity phase."
+    "margin": "The EBIT Margin is based on Apple's FY2021\u2013FY2025 historical average. Operating margins have remained steady between the 30%\u201332% range during the past 5 years, recently sitting on the upper end as seen in Q4 2026 reports (31.1%). A middle ground was chosen to provide a basis for Apple's mix of high operating margin within its services, and low margin within its physical products.",
+    "growth": "The Revenue Growth is based on Apple's FY2021-FY2025 historical average, with a gradual 0.1 percentage point decline annually over the 10-year forecast as the company transitions from its high growth phase into its maturity period, approaching closer to the terminal growth rate.",
+    "reinvestment": "The D&A and CapEx margins are based on  Apple's FY2021-FY2025 historical average. D&A margins are kept static for simplicity, whilst CapEx margins start low to depict an asset-light operating model, and gradually increase by 0.03 percentage points annually to reflect expanding infrastructure, growing retail presence, and supply chain investments, before maintenance CapEx eventually converges towards D&A in the maturity phase."
    }
   },
-  "META": {
-   "ticker": "META",
-   "liveTicker": "META",
-   "name": "Meta Platforms",
-   "units": "USD millions",
+  "GOOGL": {
+   "ticker": "GOOGL",
+   "liveTicker": "GOOG",
+   "name": "Alphabet",
    "historical": {
     "years": [
      "FY2021",
@@ -476,32 +319,32 @@
      "FY2025"
     ],
     "revenue": [
-     117929.0,
-     116609.0,
-     134902.0,
-     164501.0,
-     200966.0
+     257637.0,
+     282836.0,
+     307394.0,
+     350018.0,
+     402836.0
     ],
     "ebit": [
-     46753.0,
-     28944.0,
-     46751.0,
-     69380.0,
-     83276.0
+     78714.0,
+     74842.0,
+     84293.0,
+     112390.0,
+     129039.0
     ],
     "da": [
-     7967.0,
-     8686.0,
-     11178.0,
-     15498.0,
-     18616.0
+     12441.0,
+     15928.0,
+     11946.0,
+     15311.0,
+     21136.0
     ],
     "capex": [
-     18690.0,
-     31431.0,
-     27045.0,
-     37256.0,
-     69691.0
+     24640.0,
+     31485.0,
+     32251.0,
+     52535.0,
+     91447.0
     ]
    },
    "forecastYears": [
@@ -518,52 +361,52 @@
    ],
    "drivers": {
     "growth": [
-     0.19171775286261203,
-     0.18171775286261202,
-     0.171717752862612,
-     0.161717752862612,
-     0.151717752862612,
-     0.14171775286261198,
-     0.13171775286261198,
-     0.12171775286261198,
-     0.11171775286261199,
-     0.10171775286261199
+     0.1771399734049607,
+     0.1721399734049607,
+     0.1671399734049607,
+     0.1621399734049607,
+     0.1571399734049607,
+     0.1521399734049607,
+     0.14713997340496068,
+     0.14213997340496068,
+     0.13713997340496067,
+     0.13213997340496067
     ],
     "ebitMargin": [
-     0.36547174133292293,
-     0.36547174133292293,
-     0.36547174133292293,
-     0.36547174133292293,
-     0.36547174133292293,
-     0.36547174133292293,
-     0.36547174133292293,
-     0.36547174133292293,
-     0.36547174133292293,
-     0.36547174133292293
+     0.29715557155354916,
+     0.29715557155354916,
+     0.29715557155354916,
+     0.29715557155354916,
+     0.29715557155354916,
+     0.29715557155354916,
+     0.29715557155354916,
+     0.29715557155354916,
+     0.29715557155354916,
+     0.29715557155354916
     ],
     "daPct": [
-     0.08235015469006078,
-     0.08235015469006078,
-     0.08235015469006078,
-     0.08235015469006078,
-     0.08235015469006078,
-     0.08235015469006078,
-     0.08235015469006078,
-     0.08235015469006078,
-     0.08235015469006078,
-     0.08235015469006078
+     0.047935567092003056,
+     0.047935567092003056,
+     0.047935567092003056,
+     0.047935567092003056,
+     0.047935567092003056,
+     0.047935567092003056,
+     0.047935567092003056,
+     0.047935567092003056,
+     0.047935567092003056,
+     0.047935567092003056
     ],
     "capexPct": [
-     0.2403529554418463,
-     0.23035295544184628,
-     0.22035295544184627,
-     0.21035295544184626,
-     0.20035295544184625,
-     0.19035295544184624,
-     0.18035295544184624,
-     0.17035295544184623,
-     0.16035295544184622,
-     0.1503529554418462
+     0.13779502510693206,
+     0.12879502510693205,
+     0.11979502510693206,
+     0.11079502510693207,
+     0.10179502510693207,
+     0.09279502510693208,
+     0.08379502510693208,
+     0.07479502510693209,
+     0.0657950251069321,
+     0.056795025106932094
     ],
     "nwc": [
      0.0,
@@ -591,8 +434,8 @@
     ]
    },
    "balance": {
-    "debt": 114840.0,
-    "cash": 82450.0
+    "debt": 150330.0,
+    "cash": 265100.0
    },
    "rates": {
     "erp": 0.0446,
@@ -600,27 +443,26 @@
     "terminalGrowth": 0.0275
    },
    "savedLive": {
-    "marketCap": 1599144.1728,
-    "shares": 2596.224,
-    "beta": 1.2658,
-    "riskFree": 0.051210000000000006
+    "marketCap": 3678118.92,
+    "shares": 12294.0,
+    "beta": 1.1965,
+    "riskFree": 0.04934
    },
    "excel": {
-    "wacc": 0.10345269449291891,
-    "sharePrice": 510.01250593248244,
-    "enterpriseValue": 1356496.7082020533
+    "wacc": 0.10037224018540333,
+    "sharePrice": 262.32209886764696,
+    "enterpriseValue": 3110217.8834788515
    },
    "notes": {
-    "margin": "The EBIT Margin is based on Meta's FY2021–FY2025 historical average. Operating margins have fluctuated across a wide historical range over the past 5 years due to heavy investment, recently sitting near the upper end in recent reports (~41%–43%). A middle ground was chosen to provide a stable baseline balancing Meta's high-margin Family of Apps advertising revenue with ongoing AI data center and Reality Labs research expenses.",
-    "growth": "The Revenue Growth is based on Meta's FY2021-FY2025 historical average, with a gradual 1 percentage point decline over the 10-year forecast as the company transitions from its high growth phase into its maturity period, approaching closer to the terminal growth rate.",
-    "reinvestment": "The D&A and CapEx margins are based on Meta's FY2021-FY2025 historical average. D&A margins are kept static for simplicity, whilst CapEx margins start high to reflect heavy AI infrastructure and data center investment, and gradually decrease by 1 percentage point annually as capital intensity slows down, before maintenance CapEx eventually converges towards D&A in the maturity phase."
+    "margin": "The EBIT Margin is based on Alphabet's FY2021\u2013FY2025 historical average. Operating margins have fluctuated  roughly between the 25%\u201333% range during the past 5 years, recently sitting on the upper end as seen in Q3 2026 reports (31.8%). A middle ground was chosen to compensate for this unpredictability, and to  balance between Alphabet's steady revenue streams  and heavy AI investment.",
+    "growth": "The Revenue Growth is based on Alphabet's FY2021-FY2025 historical average, with a gradual 0.5 percentage point decline annually over the 10-year forecast as the company transitions from its high growth phase into its maturity period, approaching closer to the terminal growth rate.",
+    "reinvestment": "The D&A and CapEx margins are based on  Alphabet's FY2021-FY2025 historical average. D&A margins are kept static for simplicity, whilst CapEx margins start high to depict a high-CapEx intensive envrionment, and gradually decrease by 0.9 percentage points annually to reflect the company's transition towards a mature and less investment heavy period, where growth CapEx is virtually zero and maintenance CapEx slowly converges towards D&A."
    }
   },
   "NVDA": {
    "ticker": "NVDA",
    "liveTicker": "NVDA",
    "name": "NVIDIA",
-   "units": "USD millions",
    "historical": {
     "years": [
      "FY2021",
@@ -754,20 +596,479 @@
     "terminalGrowth": 0.0275
    },
    "savedLive": {
-    "marketCap": 3671153.0,
+    "marketCap": 3785146.0,
     "shares": 24100.0,
-    "beta": 2.3129,
-    "riskFree": 0.051210000000000006
+    "beta": 2.3173,
+    "riskFree": 0.04934
    },
    "excel": {
-    "wacc": 0.15321772295973626,
-    "sharePrice": 349.27078845897597,
-    "enterpriseValue": 8393816.00186132
+    "wacc": 0.15158016968767307,
+    "sharePrice": 356.7607754265095,
+    "enterpriseValue": 8574324.687778879
    },
    "notes": {
-    "margin": "The EBIT Margin reflects NVIDIA's FY2021–FY2025 historical average. Operating margins have expanded significantly during the past 5 years due to rising AI data center demand, recently sitting near the upper end above 60%. A middle ground was chosen to provide a stable baseline balancing NVIDIA's high-margin computing and CUDA software ecosystem with ongoing supply chain costs and heavy R&D investments into AI.",
-    "growth": "The Revenue Growth is based on Meta's FY2021-FY2025 historical average, with an aggressive 4 percentage point decline over the 10-year forecast as the company transitions from its high growth phase into its maturity period, approaching closer to the terminal growth rate, while still remaining extremely high due to massive growth surges in previous years (~125% in FY2024 and ~114% in FY2025)",
-    "reinvestment": "The D&A and CapEx margins are based on NVIDIA's FY2021–FY2025 historical average. D&A margins are kept static, whilst CapEx margins are also static to reflect an asset-light  semiconductor model where capital intensity remains structurally low, naturally aligning with D&A throughout the forecast period."
+    "margin": "The EBIT Margin reflects NVIDIA's FY2021\u2013FY2025 historical average. Operating margins have expanded significantly during the past 5 years due to rising AI data center demand, recently sitting near the upper end above 60%. A middle ground was chosen to provide a stable baseline balancing NVIDIA's high-margin computing and CUDA software ecosystem with ongoing supply chain costs and heavy R&D investments into AI.",
+    "growth": "The Revenue Growth is based on NVIDIA's FY2021-FY2025 historical average, with an aggressive 4 percentage point decline annually over the 10-year forecast as the company transitions from its high growth phase into its maturity period, approaching closer to the terminal growth rate, while still remaining extremely high due to massive growth surges in previous years (~125% in FY2024 and ~114% in FY2025).",
+    "reinvestment": "The D&A and CapEx margins are based on NVIDIA's FY2021\u2013FY2025 historical average. D&A margins are kept static, whilst CapEx margins are also static to reflect an asset-light  semiconductor model where capital intensity remains structurally low, naturally aligning with D&A throughout the forecast period."
+   }
+  },
+  "META": {
+   "ticker": "META",
+   "liveTicker": "META",
+   "name": "Meta Platforms",
+   "historical": {
+    "years": [
+     "FY2021",
+     "FY2022",
+     "FY2023",
+     "FY2024",
+     "FY2025"
+    ],
+    "revenue": [
+     117929.0,
+     116609.0,
+     134902.0,
+     164501.0,
+     200966.0
+    ],
+    "ebit": [
+     46753.0,
+     28944.0,
+     46751.0,
+     69380.0,
+     83276.0
+    ],
+    "da": [
+     7967.0,
+     8686.0,
+     11178.0,
+     15498.0,
+     18616.0
+    ],
+    "capex": [
+     18690.0,
+     31431.0,
+     27045.0,
+     37256.0,
+     69691.0
+    ]
+   },
+   "forecastYears": [
+    "FY2026",
+    "FY2027",
+    "FY2028",
+    "FY2029",
+    "FY2030",
+    "FY2031",
+    "FY2032",
+    "FY2033",
+    "FY2034",
+    "FY2035"
+   ],
+   "drivers": {
+    "growth": [
+     0.19171775286261203,
+     0.18171775286261202,
+     0.171717752862612,
+     0.161717752862612,
+     0.151717752862612,
+     0.14171775286261198,
+     0.13171775286261198,
+     0.12171775286261198,
+     0.11171775286261199,
+     0.10171775286261199
+    ],
+    "ebitMargin": [
+     0.36547174133292293,
+     0.36547174133292293,
+     0.36547174133292293,
+     0.36547174133292293,
+     0.36547174133292293,
+     0.36547174133292293,
+     0.36547174133292293,
+     0.36547174133292293,
+     0.36547174133292293,
+     0.36547174133292293
+    ],
+    "daPct": [
+     0.08235015469006078,
+     0.08235015469006078,
+     0.08235015469006078,
+     0.08235015469006078,
+     0.08235015469006078,
+     0.08235015469006078,
+     0.08235015469006078,
+     0.08235015469006078,
+     0.08235015469006078,
+     0.08235015469006078
+    ],
+    "capexPct": [
+     0.2403529554418463,
+     0.23035295544184628,
+     0.22035295544184627,
+     0.21035295544184626,
+     0.20035295544184625,
+     0.19035295544184624,
+     0.18035295544184624,
+     0.17035295544184623,
+     0.16035295544184622,
+     0.1503529554418462
+    ],
+    "nwc": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "tax": [
+     0.21,
+     0.21,
+     0.21,
+     0.21,
+     0.21,
+     0.21,
+     0.21,
+     0.21,
+     0.21,
+     0.21
+    ]
+   },
+   "balance": {
+    "debt": 114840.0,
+    "cash": 82450.0
+   },
+   "rates": {
+    "erp": 0.0446,
+    "creditSpread": 0.0055,
+    "terminalGrowth": 0.0275
+   },
+   "savedLive": {
+    "marketCap": 1687610.5056,
+    "shares": 2596.224,
+    "beta": 1.2582,
+    "riskFree": 0.04934
+   },
+   "excel": {
+    "wacc": 0.10149708000482033,
+    "sharePrice": 527.2187045881666,
+    "enterpriseValue": 1401167.8541007084
+   },
+   "notes": {
+    "margin": "The EBIT Margin is based on Meta's FY2021\u2013FY2025 historical average. Operating margins have fluctuated across a wide historical range over the past 5 years due to heavy investment, recently sitting near the upper end in recent reports (~41%\u201343%). A middle ground was chosen to provide a stable baseline balancing Meta's high-margin Family of Apps advertising revenue with ongoing AI data center and Reality Labs research expenses.",
+    "growth": "The Revenue Growth is based on Meta's FY2021-FY2025 historical average, with a gradual 1 percentage point decline annually over the 10-year forecast as the company transitions from its high growth phase into its maturity period, approaching closer to the terminal growth rate.",
+    "reinvestment": "The D&A and CapEx margins are based on Meta's FY2021-FY2025 historical average. D&A margins are kept static for simplicity, whilst CapEx margins start high to reflect heavy AI infrastructure and data center investment, and gradually decrease by 1 percentage point annually as capital intensity slows down, before maintenance CapEx eventually converges towards D&A in the maturity phase."
+   }
+  },
+  "AMZN": {
+   "ticker": "AMZN",
+   "liveTicker": "AMZN",
+   "name": "Amazon",
+   "historical": {
+    "years": [
+     "FY2021",
+     "FY2022",
+     "FY2023",
+     "FY2024",
+     "FY2025"
+    ],
+    "revenue": [
+     469822.0,
+     513983.0,
+     574785.0,
+     637959.0,
+     716924.0
+    ],
+    "ebit": [
+     24879.0,
+     12248.0,
+     36852.0,
+     68593.0,
+     79975.0
+    ],
+    "da": [
+     34433.0,
+     41921.0,
+     48663.0,
+     52795.0,
+     65756.0
+    ],
+    "capex": [
+     61053.0,
+     63645.0,
+     52729.0,
+     82999.0,
+     131819.0
+    ]
+   },
+   "forecastYears": [
+    "FY2026",
+    "FY2027",
+    "FY2028",
+    "FY2029",
+    "FY2030",
+    "FY2031",
+    "FY2032",
+    "FY2033",
+    "FY2034",
+    "FY2035"
+   ],
+   "drivers": {
+    "growth": [
+     0.13258620979035057,
+     0.13158620979035057,
+     0.13058620979035057,
+     0.12958620979035057,
+     0.12858620979035057,
+     0.12758620979035057,
+     0.12658620979035057,
+     0.12558620979035057,
+     0.12458620979035057,
+     0.12358620979035057
+    ],
+    "ebitMargin": [
+     0.07199410082342016,
+     0.08199410082342015,
+     0.09199410082342015,
+     0.10199410082342014,
+     0.11199410082342014,
+     0.12199410082342013,
+     0.13199410082342014,
+     0.14199410082342015,
+     0.15199410082342016,
+     0.16199410082342017
+    ],
+    "daPct": [
+     0.08279784181485182,
+     0.08279784181485182,
+     0.08279784181485182,
+     0.08279784181485182,
+     0.08279784181485182,
+     0.08279784181485182,
+     0.08279784181485182,
+     0.08279784181485182,
+     0.08279784181485182,
+     0.08279784181485182
+    ],
+    "capexPct": [
+     0.13189629642045655,
+     0.12689629642045655,
+     0.12189629642045655,
+     0.11689629642045654,
+     0.11189629642045654,
+     0.10689629642045653,
+     0.10189629642045653,
+     0.09689629642045652,
+     0.09189629642045652,
+     0.08689629642045651
+    ],
+    "nwc": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "tax": [
+     0.21,
+     0.21,
+     0.21,
+     0.21,
+     0.21,
+     0.21,
+     0.21,
+     0.21,
+     0.21,
+     0.21
+    ]
+   },
+   "balance": {
+    "debt": 304840.0,
+    "cash": 114230.0
+   },
+   "rates": {
+    "erp": 0.0446,
+    "creditSpread": 0.0055,
+    "terminalGrowth": 0.0275
+   },
+   "savedLive": {
+    "marketCap": 2767731.3144,
+    "shares": 10813.14,
+    "beta": 1.4602,
+    "riskFree": 0.04934
+   },
+   "excel": {
+    "wacc": 0.1074067534776601,
+    "sharePrice": 159.5998668239963,
+    "enterpriseValue": 1916385.7039492275
+   },
+   "notes": {
+    "margin": "The EBIT Margin starts at Amazon's FY2021\u2013FY2025 historical average and expands by 1 percentage point annually over the 10-year forecast period. Unlike other mature software peers, Amazon's 5-year average was negatively impacted by post-pandemic restructuring and recovery, so a gradual margin expansion reflects increasing  operating leverage as high-margin AWS cloud and advertising grow.",
+    "growth": "The Revenue Growth is based on Amazon's FY2021\u2013FY2025 historical average, followed by a gradual 0.1 percentage point annual decline over the 10-year forecast. Because Amazon operates at massive global scale across e-commerce and cloud computing, this gradual decline reflects a steady normalization in growth as the business reaches its terminal growth rate.",
+    "reinvestment": "The D&A and CapEx margins are based on Amazon's FY2021\u2013FY2025 historical average. D&A margins are kept static for simplicity, whilst CapEx margins start high to reflect heavy ongoing investment across AWS data centers and the global deliery network, and gradually decrease by 0.5 percentage points annually as capital intensity normalizes and maintenance CapEx converges toward D&A in the maturity phase."
+   }
+  },
+  "ORCL": {
+   "ticker": "ORCL",
+   "liveTicker": "ORCL",
+   "name": "Oracle",
+   "historical": {
+    "years": [
+     "FY2021",
+     "FY2022",
+     "FY2023",
+     "FY2024",
+     "FY2025"
+    ],
+    "revenue": [
+     40479.0,
+     42440.0,
+     49954.0,
+     52961.0,
+     57399.0
+    ],
+    "ebit": [
+     15213.0,
+     10926.0,
+     13093.0,
+     15353.0,
+     17678.0
+    ],
+    "da": [
+     2916.0,
+     3122.0,
+     6108.0,
+     6139.0,
+     6174.0
+    ],
+    "capex": [
+     2135.0,
+     4511.0,
+     8695.0,
+     6866.0,
+     21215.0
+    ]
+   },
+   "forecastYears": [
+    "FY2026",
+    "FY2027",
+    "FY2028",
+    "FY2029",
+    "FY2030",
+    "FY2031",
+    "FY2032",
+    "FY2033",
+    "FY2034",
+    "FY2035"
+   ],
+   "drivers": {
+    "growth": [
+     0.08112084628900892,
+     0.08612084628900893,
+     0.09112084628900893,
+     0.09612084628900894,
+     0.10112084628900894,
+     0.10012084628900894,
+     0.09912084628900894,
+     0.09812084628900894,
+     0.09712084628900894,
+     0.09612084628900894
+    ],
+    "ebitMargin": [
+     0.2986496925181106,
+     0.3086496925181106,
+     0.3186496925181106,
+     0.3286496925181106,
+     0.3386496925181106,
+     0.3486496925181106,
+     0.35864969251811063,
+     0.36864969251811064,
+     0.37864969251811065,
+     0.38864969251811066
+    ],
+    "daPct": [
+     0.09827017092388415,
+     0.09827017092388415,
+     0.09827017092388415,
+     0.09827017092388415,
+     0.09827017092388415,
+     0.09827017092388415,
+     0.09827017092388415,
+     0.09827017092388415,
+     0.09827017092388415,
+     0.09827017092388415
+    ],
+    "capexPct": [
+     0.1664686154504715,
+     0.1589686154504715,
+     0.1514686154504715,
+     0.1439686154504715,
+     0.13646861545047148,
+     0.12896861545047147,
+     0.12146861545047147,
+     0.11396861545047146,
+     0.10646861545047145,
+     0.09896861545047145
+    ],
+    "nwc": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "tax": [
+     0.21,
+     0.21,
+     0.21,
+     0.21,
+     0.21,
+     0.21,
+     0.21,
+     0.21,
+     0.21,
+     0.21
+    ]
+   },
+   "balance": {
+    "debt": 169140.0,
+    "cash": 37080.0
+   },
+   "rates": {
+    "erp": 0.0446,
+    "creditSpread": 0.0111,
+    "terminalGrowth": 0.0275
+   },
+   "savedLive": {
+    "marketCap": 340886.396601,
+    "shares": 3109.934,
+    "beta": 1.8117,
+    "riskFree": 0.04934
+   },
+   "excel": {
+    "wacc": 0.10281743352966125,
+    "sharePrice": 70.50135128393197,
+    "enterpriseValue": 351314.5494038437
+   },
+   "notes": {
+    "margin": "The EBIT Margin starts at Oracle's FY2021\u2013FY2025 historical average and expands by 0.1 percentage point annually over the 10-year forecast period. Unlike mature software peers with static margins, Oracle's historical average reflects a transition from heavy investment and cloud transformation (reflected in FY2025 CapEx), to increasing operating leverage as high-margin Oracle Cloud Infrastructure (OCI) and software services scale and produce revenue.",
+    "growth": "The Revenue Growth starts at Oracle's FY2021\u2013FY2025 historical average, followed by a 0.5 percentage point annual increase through FY2030 as record AI cloud infrastructure (OCI)  converts into recognized revenue for the company. From FY2031 through FY2035, growth declines by 1 percentage point annually as the initial data center expansion matures and begins normalizing toward long-term steady-state growth.",
+    "reinvestment": "The D&A and CapEx margins are based on Oracle's FY2021\u2013FY2025 historical average. D&A margins are kept static for simplicity, whilst CapEx margins start high to reflect heavy ongoing investment across Oracle Cloud Infrastructure (OCI) AI data centers, and gradually decrease by 0.1 percentage point annually as capital intensity normalizes and maintenance CapEx converges toward D&A in the maturity phase."
    }
   }
  }

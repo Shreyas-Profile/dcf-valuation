@@ -1,7 +1,7 @@
 // Shared loader for the Macro, Analysis and More pages.
 // Same rules as the company page: live numbers where Yahoo has them, otherwise the values saved in the spreadsheet.
 
-export const ORDER = ["MSFT", "AAPL", "GOOGL", "NVDA", "META"];
+export const ORDER = ["MSFT", "AAPL", "GOOGL", "NVDA", "META", "AMZN", "ORCL"];
 
 export const pct = (x, d = 1) => (x * 100).toFixed(d) + "%";
 export const signedPct = (x, d = 1) => (x >= 0 ? "+" : "−") + Math.abs(x * 100).toFixed(d) + "%";
@@ -12,7 +12,7 @@ const json = (url) => fetch(url).then((r) => (r.ok ? r.json() : Promise.reject(r
 
 export async function loadAll() {
   const [modelsRes, liveRes, quotesRes] = await Promise.allSettled([
-    json("/data/models.json?v=3"),
+    json("/data/models.json?v=4"),
     json("/api/fundamentals"),
     json("/api/quotes"),
   ]);

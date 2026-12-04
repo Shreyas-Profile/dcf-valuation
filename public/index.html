@@ -3,10 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>NorthStar Finance · Learn how companies are valued</title>
-<meta name="description" content="Learn intrinsic valuation by building a discounted cash flow (DCF) valuation step by step, with real models and live market data.">
+<title>NorthStar Finance · Your hub for learning finance</title>
+<meta name="description" content="A finance learning hub: live market snapshot, valuation tools, economy scenarios, an AI tutor and plain-English guides.">
 <meta name="theme-color" content="#0b0d10">
 <script src="/js/theme.js?v=1"></script>
+<link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
@@ -67,6 +70,26 @@
   .person[open] .chev { transform: rotate(180deg); }
   .person p { color: var(--body, #c9ced6); font-size: 14px; line-height: 1.65; padding: 0 0 16px 56px; }
   @media (max-width: 400px) { .person p { padding-left: 0; } }
+  .hero-k { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+  .hero-k span { font-size: 12.5px; font-weight: 600; padding: 6px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
+  .mkt-top { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .mkt-top div { background: var(--surface-2); border-radius: 12px; padding: 10px 12px; }
+  .mkt-top span { display: block; color: var(--muted); font-size: 12px; }
+  .mkt-top b { font-family: var(--mono); font-weight: 500; font-size: 17px; }
+  .mkt-top small { font-family: var(--mono); font-size: 12px; margin-left: 6px; }
+  .tick { display: grid; grid-template-columns: 58px 1fr auto auto; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--border); text-decoration: none; }
+  .tick:first-child { border-top: none; }
+  .tick .t { font-weight: 700; font-size: 13.5px; }
+  .tick .n { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tick .p { font-family: var(--mono); font-size: 13px; text-align: right; }
+  .tick .c { font-family: var(--mono); font-size: 12px; min-width: 62px; text-align: right; padding: 2px 6px; border-radius: 6px; }
+  .tick .c.up { background: var(--accent-soft); } .tick .c.down { background: var(--down-soft); }
+  .note-sm { color: var(--muted); font-size: 11.5px; margin-top: 10px; }
+  .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .tools .mini-card, .tools button.mini-card { text-align: left; font: inherit; color: inherit; cursor: pointer; width: 100%; }
+  .learn-list { display: flex; flex-wrap: wrap; gap: 8px; }
+  .learn-list a { text-decoration: none; font-size: 13.5px; padding: 8px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); }
+  .learn-list a:hover { border-color: var(--accent); }
   footer { color: var(--muted); font-size: 12px; text-align: center; line-height: 1.6; padding: 20px 8px 10px; }
   footer a { color: var(--muted); }
 </style>
@@ -75,32 +98,59 @@
 <body>
 <div class="app">
   <div class="top">
-    <a class="brand" href="/"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></i>NorthStar Finance</a>
+    <a class="brand" href="/"><img src="/img/logo.svg" width="36" height="36" alt="">NorthStar Finance</a>
     <div class="acct" id="acct"></div>
   </div>
 
   <section class="hero">
-    <h1>Learn how companies are <span>really</span> valued.</h1>
-    <p>Value real companies step by step, with live market data.</p>
+    <h1>Your hub for learning <span>finance</span>.</h1>
+    <p>Follow the markets, learn how money and companies really work, and value real businesses yourself, with live data and plain-English explanations.</p>
+    <div class="hero-k"><span>Markets</span><span>Valuation</span><span>Economics</span><span>Learning</span></div>
   </section>
 
-  <h2 class="sec">Your valuations</h2>
-  <div class="card" id="mine"><p class="label">Loading…</p></div>
+  <h2 class="sec">Markets today</h2>
+  <div class="card" id="mkt">
+    <div class="mkt-top">
+      <div><span>US 10-year Treasury yield</span><b id="m-rf">–</b></div>
+      <div><span>Tracked stocks up this month</span><b id="m-breadth">–</b></div>
+    </div>
+    <div id="m-list"><p class="label">Loading prices…</p></div>
+    <p class="note-sm" id="m-note">Prices from Yahoo Finance, delayed. Tap a company to value it.</p>
+  </div>
 
-  <h2 class="sec">Features</h2>
+  <h2 class="sec">Tools</h2>
   <div class="card feature main">
-    <span class="tagline">Start here</span>
+    <span class="tagline">Featured tool</span>
     <h3>DCF Sandbox</h3>
-    <p>Value Microsoft, Apple, Alphabet, NVIDIA or Meta. Start from a real base-case model, change the assumptions, test world events, then save your valuation.</p>
+    <p>Value Microsoft, Apple, Alphabet, NVIDIA, Meta, Amazon or Oracle step by step. Start from a real analyst-style model, change the assumptions, test world events, then save your valuation.</p>
     <div class="row-btns">
       <a class="btn primary" id="new-val" href="/dcf">Start a new valuation <span aria-hidden="true">→</span></a>
       <a class="btn" id="cont-val" href="/dcf" hidden>Continue</a>
     </div>
   </div>
-  <div class="mini-grid">
-    <a class="mini-card" href="/guides"><i><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg></i><b>Learn DCF</b><span>Definitions, formulas and examples.</span></a>
-    <div class="mini-card soon"><i><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></i><b>More tools</b><span>New features are on the way.</span></div>
+  <div class="tools">
+    <a class="mini-card" href="/macro"><i><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg></i><b>Economy scenarios</b><span>What rate hikes, recessions and AI booms do to companies.</span></a>
+    <a class="mini-card" href="/analysis"><i><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></i><b>Compare companies</b><span>Value vs price, key numbers and risks side by side.</span></a>
+    <button class="mini-card" type="button" id="ask-ai"><i><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9zM19 15l.9 2.1 2.1.9-2.1.9L19 21l-.9-2.1-2.1-.9 2.1-.9z"/></svg></i><b>Ask AI</b><span>Ask any finance question and get a simple answer.</span></button>
+    <div class="mini-card soon"><i><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></i><b>More coming</b><span>New finance tools are on the way.</span></div>
   </div>
+
+  <h2 class="sec">Learn finance</h2>
+  <div class="card">
+    <p class="label" style="margin-bottom:12px;line-height:1.5">Short guides with a definition, the formula and a worked example.</p>
+    <div class="learn-list">
+      <a href="/guides#discounting">Time value of money</a>
+      <a href="/guides#free-cash-flow">Free cash flow</a>
+      <a href="/guides#wacc">Cost of capital (WACC)</a>
+      <a href="/guides#net-working-capital">Working capital</a>
+      <a href="/guides#terminal-value">Terminal value</a>
+      <a href="/guides#equity-value">Enterprise vs equity value</a>
+      <a href="/guides#sbc">Stock-based pay</a>
+    </div>
+  </div>
+
+  <h2 class="sec">Your valuations</h2>
+  <div class="card" id="mine"><p class="label">Loading…</p></div>
 
   <h2 class="sec" id="about">About us</h2>
   <div class="card about">
@@ -118,10 +168,10 @@
 </div>
 
 <script type="module">
-import { getMe, syncPrefs, googleButton, listValuations, getValuation, applyValuation, deleteValuation, startNew, getCurrent, esc } from "/js/account.js?v=2";
+import { getMe, syncPrefs, googleButton, listValuations, getValuation, applyValuation, deleteValuation, startNew, getCurrent, esc } from "/js/account.js?v=3";
 
 const $ = (id) => document.getElementById(id);
-const NAMES = { MSFT: "Microsoft", AAPL: "Apple", GOOGL: "Alphabet", NVDA: "NVIDIA", META: "Meta" };
+const NAMES = { MSFT: "Microsoft", AAPL: "Apple", GOOGL: "Alphabet", NVDA: "NVIDIA", META: "Meta", AMZN: "Amazon", ORCL: "Oracle" };
 const money = (x) => (typeof x === "number" && isFinite(x) ? "$" + x.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "–");
 const when = (ms) => new Date(ms).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
 
@@ -193,6 +243,31 @@ $("mine").addEventListener("click", async (e) => {
     } catch (err) { alert(err.message); }
   }
 });
+
+// ----- Markets today -----
+const NAMES_ALL = { MSFT: "Microsoft", AAPL: "Apple", GOOGL: "Alphabet", NVDA: "NVIDIA", META: "Meta", AMZN: "Amazon", ORCL: "Oracle" };
+async function drawMarkets() {
+  const [q, f] = await Promise.all([
+    fetch("/api/quotes").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    fetch("/api/fundamentals").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+  ]);
+  if (typeof f?.riskFree === "number") $("m-rf").textContent = (f.riskFree * 100).toFixed(2) + "%";
+  const list = (q?.quotes || []).filter((x) => NAMES_ALL[x.ticker] && typeof x.price === "number");
+  if (!list.length) { $("m-list").innerHTML = `<p class="label">Live prices are unavailable right now.</p>`; return; }
+  const up = list.filter((x) => x.change1m >= 0).length;
+  $("m-breadth").textContent = `${up} of ${list.length}`;
+  $("m-list").innerHTML = list.map((x) => {
+    const c = typeof x.change1m === "number" ? x.change1m : null;
+    return `<a class="tick" href="/company?t=${esc(x.ticker)}#base"><span class="t">${esc(x.ticker)}</span><span class="n">${esc(NAMES_ALL[x.ticker])}</span>
+      <span class="p">${money(x.price)}</span><span class="c ${c == null ? "" : c >= 0 ? "up" : "down"}">${c == null ? "–" : (c >= 0 ? "+" : "−") + Math.abs(c).toFixed(1) + "%"}</span></a>`;
+  }).join("");
+  if (q.updated) $("m-note").textContent = `1-month change. Prices from Yahoo Finance, delayed, updated ${new Date(q.updated).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}. Tap a company to value it.`;
+}
+drawMarkets();
+$("ask-ai").addEventListener("click", () => document.querySelector(".ai-fab")?.click());
+window.dcfChatContext = () => "Home page of NorthStar Finance, a finance learning hub. Markets today: US 10-year yield " + $("m-rf").textContent +
+  "; tracked stocks (price, 1-month change): " + [...document.querySelectorAll(".tick")].map((t) => t.innerText.replace(/\s+/g, " ").trim()).join(" | ") +
+  ". Tools: DCF Sandbox, Economy scenarios, Compare companies, Ask AI. Guides: time value of money, free cash flow, WACC, working capital, terminal value, enterprise vs equity value, stock-based pay.";
 
 drawContinue();
 const user = await getMe();

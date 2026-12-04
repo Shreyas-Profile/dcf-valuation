@@ -7,6 +7,9 @@
 <meta name="description" content="Learn discounted cash flow valuation one idea at a time, with formulas, worked examples and live calculators.">
 <meta name="theme-color" content="#0a0b0d">
 <script src="/js/theme.js?v=1"></script>
+<link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -487,7 +490,7 @@ function renderGuide(g, sub) {
         ${g.sections.map((s, i) => `<section class="sec" id="${g.id}/${s.id}"><div class="sec-num">${nums[i]}</div><h2>${s.h}</h2>${s.html}</section>`).join("")}
         ${next
           ? `<a class="next" href="#${next.id}"><small>Next · Guide ${String(next.n).padStart(2, "0")}</small><strong>${next.title}</strong><span>${next.summary}</span></a>`
-          : `<a class="next" href="/dcf"><small>You've finished the guide</small><strong>Now try it on a real company</strong><span>Pick Microsoft, Apple, Alphabet, NVIDIA or Meta and test your own assumptions.</span></a>`}
+          : `<a class="next" href="/dcf"><small>You've finished the guide</small><strong>Now try it on a real company</strong><span>Pick Microsoft, Apple, Alphabet, NVIDIA, Meta, Amazon or Oracle and test your own assumptions.</span></a>`}
         ${prev ? `<a class="prev-link" href="#${prev.id}">← ${prev.title}</a>` : ""}
       </article></div>`;
     observeSections(g);

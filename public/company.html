@@ -7,6 +7,9 @@
 <meta name="description" content="Base case DCF valuation and sandbox for a company.">
 <meta name="theme-color" content="#0b0d10">
 <script src="/js/theme.js?v=1"></script>
+<link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
@@ -215,7 +218,7 @@
 
 <script type="module">
 import { runDcf, sensitivity } from "/js/dcf.js?v=2";
-import { KEYS, sandboxChanges, loadSandbox, saveSandbox } from "/js/sandbox.js?v=1";
+import { KEYS, sandboxChanges, loadSandbox, saveSandbox } from "/js/sandbox.js?v=2";
 
 const $ = (id) => document.getElementById(id);
 const pct = (x, d = 1) => (x * 100).toFixed(d) + "%";
@@ -245,7 +248,7 @@ function fail(msg) {
 
 async function load() {
   const [modelsRes, liveRes] = await Promise.allSettled([
-    fetch("/data/models.json?v=3").then((r) => (r.ok ? r.json() : Promise.reject(r.status))),
+    fetch("/data/models.json?v=4").then((r) => (r.ok ? r.json() : Promise.reject(r.status))),
     fetch("/api/fundamentals").then((r) => (r.ok ? r.json() : Promise.reject(r.status))),
   ]);
   if (modelsRes.status !== "fulfilled") return fail("Couldn't load the model data. Try refreshing.");
@@ -399,12 +402,13 @@ function makeSliders() {
   SLIDERS = [
     { group: "Revenue" },
     { key: "growthStart", label: `Revenue growth (${yr})`, lo: -0.10, hi: Math.max(0.5, d.growth[0] + 0.25), step: 0.005, show: (v) => pct(v), base: d.growth[0] },
-    { key: "growthStep", label: "Growth change / yr", lo: Math.min(-0.03, d.growth[1] - d.growth[0] - 0.02), hi: 0.03, step: 0.0005, show: perYr, base: d.growth[1] - d.growth[0] },
+    { key: "growthStep", label: "Growth change / yr", lo: Math.min(-0.03, d.growth[1] - d.growth[0] - 0.02), hi: Math.max(0.03, d.growth[1] - d.growth[0] + 0.02), step: 0.0005, show: perYr, base: d.growth[1] - d.growth[0] },
     { group: "Margins & reinvestment" },
-    { key: "ebitMargin", label: "EBIT margin", lo: 0, hi: 0.70, step: 0.005, show: (v) => pct(v), base: d.ebitMargin[0] },
+    { key: "ebitMargin", label: `EBIT margin (${yr})`, lo: 0, hi: 0.70, step: 0.005, show: (v) => pct(v), base: d.ebitMargin[0] },
+    { key: "marginStep", label: "Margin change / yr", lo: Math.min(-0.02, d.ebitMargin[1] - d.ebitMargin[0] - 0.02), hi: Math.max(0.02, d.ebitMargin[1] - d.ebitMargin[0] + 0.02), step: 0.0005, show: perYr, base: d.ebitMargin[1] - d.ebitMargin[0] },
     { key: "daPct", label: "D&A % of revenue", lo: 0, hi: 0.20, step: 0.0025, show: (v) => pct(v), base: d.daPct[0] },
     { key: "capexStart", label: `CapEx % of revenue (${yr})`, lo: 0, hi: 0.40, step: 0.0025, show: (v) => pct(v), base: d.capexPct[0] },
-    { key: "capexStep", label: "CapEx change / yr", lo: -0.02, hi: 0.02, step: 0.0005, show: perYr, base: d.capexPct[1] - d.capexPct[0] },
+    { key: "capexStep", label: "CapEx change / yr", lo: Math.min(-0.02, d.capexPct[1] - d.capexPct[0] - 0.01), hi: Math.max(0.02, d.capexPct[1] - d.capexPct[0] + 0.01), step: 0.0005, show: perYr, base: d.capexPct[1] - d.capexPct[0] },
     { key: "tax", label: "Tax rate", lo: 0, hi: 0.40, step: 0.005, show: (v) => pct(v), base: d.tax[0] },
     { group: "Discount rate (WACC)" },
     { key: "riskFree", label: "Risk-free rate", rate: true, lo: 0, hi: 0.10, step: 0.0005, show: (v) => pct(v, 2), base: live.riskFree },
@@ -568,7 +572,7 @@ window.dcfChatContext = () => {
   const lines = [
     `Company: ${model.name} (${model.ticker}). Tab open: ${location.hash === "#sandbox" ? "Sandbox" : "Base case"}.`,
     `Market price: ${livePrice != null ? usd(livePrice) : "unknown"}. Base case value per share: ${usd(base.sharePrice)}.`,
-    `Base inputs: revenue growth ${pct(d.growth[0])} in ${model.forecastYears[0]} → ${pct(d.growth.at(-1))} in ${model.forecastYears.at(-1)}; EBIT margin ${pct(d.ebitMargin[0])}; D&A ${pct(d.daPct[0])} of revenue; CapEx ${pct(d.capexPct[0])} → ${pct(d.capexPct.at(-1))} of revenue; tax ${pct(d.tax[0])}; terminal growth ${pct(model.rates.terminalGrowth, 2)}.`,
+    `Base inputs: revenue growth ${pct(d.growth[0])} in ${model.forecastYears[0]} → ${pct(d.growth.at(-1))} in ${model.forecastYears.at(-1)}; EBIT margin ${pct(d.ebitMargin[0])} → ${pct(d.ebitMargin.at(-1))}; D&A ${pct(d.daPct[0])} of revenue; CapEx ${pct(d.capexPct[0])} → ${pct(d.capexPct.at(-1))} of revenue; tax ${pct(d.tax[0])}; terminal growth ${pct(model.rates.terminalGrowth, 2)}.`,
     `WACC ${pct(base.wacc, 2)} = risk-free ${pct(live.riskFree, 2)}${isLive.riskFree ? " (live)" : ""}, beta ${live.beta.toFixed(2)}${isLive.beta ? " (live)" : ""}, ERP ${pct(model.rates.erp, 2)}, cost of equity ${pct(w.costEquity, 2)}, after-tax cost of debt ${pct(w.afterTaxDebt, 2)}, weights equity ${pct(w.weightEquity)} / debt ${pct(w.weightDebt)}.`,
     `Bridge: PV of 10 years of cash flow ${big(base.npv)} + PV of terminal value ${big(base.pvTerminal)} (${pct(base.terminalShare, 0)} of EV) = EV ${big(base.enterpriseValue)}; − debt ${big(model.balance.debt)} + cash ${big(model.balance.cash)} = equity ${big(base.equityValue)}; ÷ ${(live.shares / 1000).toFixed(2)}B shares.`,
     `Why these inputs (from the model's notes): Growth: ${model.notes.growth} Margin: ${model.notes.margin} Reinvestment: ${model.notes.reinvestment}`,
@@ -590,7 +594,7 @@ window.dcfChatContext = () => {
 if (!ticker) fail("No company selected.");
 else load().catch((e) => { console.error(e); fail("Something went wrong loading this company."); });
 </script>
-<script type="module" src="/js/flow.js?v=2"></script>
+<script type="module" src="/js/flow.js?v=3"></script>
 <script type="module" src="/js/chat.js?v=1" data-bottom="84"></script>
 </body>
 </html>

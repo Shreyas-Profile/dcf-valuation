@@ -1,7 +1,7 @@
 // Accounts and saved valuations (browser side).
-import { loadSandbox, saveSandbox, KEYS } from "/js/sandbox.js?v=1";
+import { loadSandbox, saveSandbox, KEYS } from "/js/sandbox.js?v=2";
 
-const TICKERS = ["MSFT", "AAPL", "GOOGL", "NVDA", "META"];
+const TICKERS = ["MSFT", "AAPL", "GOOGL", "NVDA", "META", "AMZN", "ORCL"];
 
 // ----- who is signed in -----
 let mePromise = null;

@@ -2,7 +2,7 @@
 // POST /api/valuations  { id?, name, ticker, data }  — save a new one, or update one you own
 import { json, sameSite, currentUser, db, randomId } from "../../../lib/auth.js";
 
-const TICKERS = ["MSFT", "AAPL", "GOOGL", "NVDA", "META"];
+const TICKERS = ["MSFT", "AAPL", "GOOGL", "NVDA", "META", "AMZN", "ORCL"];
 const MAX_PER_USER = 50;
 const MAX_DATA = 8000;
 

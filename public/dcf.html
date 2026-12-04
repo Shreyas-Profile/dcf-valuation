@@ -7,6 +7,9 @@
 <meta name="description" content="Pick a company and explore its discounted cash flow valuation.">
 <meta name="theme-color" content="#0b0d10">
 <script src="/js/theme.js?v=1"></script>
+<link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
@@ -273,6 +276,8 @@
     { ticker: "GOOGL",name: "Alphabet", logo: SI + "google.svg", price: 176.40, seed: 11 },
     { ticker: "NVDA", name: "NVIDIA",    logo: SI + "nvidia.svg", price: 138.90, seed: 5 },
     { ticker: "META", name: "Meta",      logo: SI + "meta.svg",   price: 615.00, seed: 2 },
+    { ticker: "AMZN", name: "Amazon",    logo: SI + "amazon.svg", price: 225.00, seed: 13 },
+    { ticker: "ORCL", name: "Oracle",    logo: SI + "oracle.svg", price: 190.00, seed: 17 },
   ];
 
   // Seeded random walk so each sparkline looks the same on every load.
@@ -384,7 +389,7 @@
   }));
 </script>
 <script>
-  window.dcfChatContext = () => "Home page: the user picks a company (Microsoft, Apple, Alphabet, NVIDIA or Meta). Cards show live prices: " +
+  window.dcfChatContext = () => "Home page: the user picks a company (Microsoft, Apple, Alphabet, NVIDIA, Meta, Amazon or Oracle). Cards show live prices: " +
     [...document.querySelectorAll(".card[data-ticker]")].map((c) => c.innerText.replace(/\s+/g, " ").trim()).join(" | ");
 </script>
 <script type="module" src="/js/chat.js?v=1" data-bottom="150"></script>
