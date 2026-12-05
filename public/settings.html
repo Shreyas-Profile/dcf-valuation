@@ -149,7 +149,7 @@ function drawAccount() {
   }
   const pic = user.picture ? `<img src="${esc(user.picture)}" alt="" referrerpolicy="no-referrer">` : `<span class="ini">${esc((user.name || user.email)[0].toUpperCase())}</span>`;
   $("acct").innerHTML = `<div class="me">${pic}<div><b>${esc(user.name || "")}</b><span>${esc(user.email)}</span></div></div>
-    <div class="btns"><button class="btn" type="button" id="out">Sign out</button>
+    <div class="btns">${user.admin ? `<a class="btn" href="/admin" style="color:var(--accent)">Admin dashboard</a>` : ""}<button class="btn" type="button" id="out">Sign out</button>
     <button class="btn" type="button" id="out-all">Sign out on all devices</button></div><p class="msg" id="acct-msg" hidden></p>`;
   $("out").addEventListener("click", async () => { await signOut(); location.href = "/"; });
   $("out-all").addEventListener("click", async (e) => {

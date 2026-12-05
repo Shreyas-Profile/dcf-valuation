@@ -84,9 +84,6 @@
   .tick .p { font-family: var(--mono); font-size: 13px; text-align: right; }
   .tick .c { font-family: var(--mono); font-size: 12px; min-width: 62px; text-align: right; padding: 2px 6px; border-radius: 6px; }
   .tick .c.up { background: var(--accent-soft); } .tick .c.down { background: var(--down-soft); }
-  .visits { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 14px; font-size: 13px; color: var(--muted); }
-  .visits b { color: var(--text); font-family: var(--mono); font-weight: 500; }
-  .visits .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
   .note-sm { color: var(--muted); font-size: 11.5px; margin-top: 10px; }
   .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
   .tools .mini-card, .tools button.mini-card { text-align: left; font: inherit; color: inherit; cursor: pointer; width: 100%; }
@@ -109,7 +106,6 @@
     <h1>Your hub for learning <span>finance</span>.</h1>
     <p>Follow the markets, learn how money and companies really work, and value real businesses yourself, with live data and plain-English explanations.</p>
     <div class="hero-k"><span>Markets</span><span>Valuation</span><span>Economics</span><span>Learning</span></div>
-    <p class="visits" id="visits" hidden><span class="dot"></span><b id="v-people">–</b> people have visited <span class="sep">·</span> <b id="v-visits">–</b> visits</p>
   </section>
 
   <h2 class="sec">Markets today</h2>
@@ -268,15 +264,6 @@ async function drawMarkets() {
   if (q.updated) $("m-note").textContent = `1-month change. Prices from Yahoo Finance, delayed, updated ${new Date(q.updated).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}. Tap a company to value it.`;
 }
 drawMarkets();
-// Visit counter (theme.js counts the visit; here we just show the totals).
-(async () => {
-  let t = window.nsfVisit ? await window.nsfVisit : null;
-  if (!t) t = await fetch("/api/visit").then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  if (!t || typeof t.visitors !== "number") return;
-  $("v-people").textContent = t.visitors.toLocaleString("en-GB");
-  $("v-visits").textContent = t.visits.toLocaleString("en-GB");
-  $("visits").hidden = false;
-})();
 $("ask-ai").addEventListener("click", () => document.querySelector(".ai-fab")?.click());
 window.dcfChatContext = () => "Home page of NorthStar Finance, a finance learning hub. Markets today: US 10-year yield " + $("m-rf").textContent +
   "; tracked stocks (price, 1-month change): " + [...document.querySelectorAll(".tick")].map((t) => t.innerText.replace(/\s+/g, " ").trim()).join(" | ") +
