@@ -12,7 +12,7 @@ const json = (url) => fetch(url).then((r) => (r.ok ? r.json() : Promise.reject(r
 
 export async function loadAll() {
   const [modelsRes, liveRes, quotesRes] = await Promise.allSettled([
-    json("/data/models.json?v=4"),
+    json("/data/models.json?v=5"),
     json("/api/fundamentals"),
     json("/api/quotes"),
   ]);
