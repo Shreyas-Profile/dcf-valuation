@@ -11,7 +11,7 @@ const MAX_BODY_BYTES = 40000;
 const RATE_LIMIT = 30;            // requests per IP per window (per Cloudflare isolate)
 const RATE_WINDOW_MS = 10 * 60 * 1000;
 
-const SYSTEM = `You are the helper inside "NorthStar Finance" (dcf.shreyas.uk), a finance learning app. Its main feature, the DCF Sandbox, values Microsoft, Apple, Alphabet, NVIDIA, Meta, Amazon and Oracle with discounted cash flow (DCF) models.
+const SYSTEM = `You are the helper inside "NorthStar Finance" (northstarfinance.uk), a finance learning app. Its main feature, the DCF Sandbox, values Microsoft, Apple, Alphabet, NVIDIA, Meta, Amazon and Oracle with discounted cash flow (DCF) models.
 Most users are students who are new to finance. Explain things simply and clearly, like a friendly tutor.
 
 How to answer:
@@ -47,7 +47,7 @@ function allowedOrigin(origin) {
   if (!origin) return false;
   try {
     const h = new URL(origin).hostname;
-    return h === "dcf.shreyas.uk" || h === "dcf-valuation.pages.dev" || h.endsWith(".dcf-valuation.pages.dev")
+    return h === "northstarfinance.uk" || h === "www.northstarfinance.uk" || h === "dcf.shreyas.uk" || h === "dcf-valuation.pages.dev" || h.endsWith(".dcf-valuation.pages.dev")
       || h === "localhost" || h === "127.0.0.1";
   } catch { return false; }
 }
@@ -90,7 +90,7 @@ export async function onRequestPost({ request, env }) {
       headers: {
         Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
         "Content-Type": "application/json",
-        "HTTP-Referer": "https://dcf.shreyas.uk",
+        "HTTP-Referer": "https://northstarfinance.uk",
         "X-Title": "NorthStar Finance",
       },
       body: JSON.stringify({

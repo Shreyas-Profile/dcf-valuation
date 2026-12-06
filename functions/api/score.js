@@ -56,7 +56,7 @@ export async function onRequestPost({ request, env }) {
   try {
     res = await fetch(`${env.OPENROUTER_BASE_URL || "https://openrouter.ai/api/v1"}/chat/completions`, {
       method: "POST",
-      headers: { Authorization: `Bearer ${env.OPENROUTER_API_KEY}`, "Content-Type": "application/json", "HTTP-Referer": "https://dcf.shreyas.uk", "X-Title": "NorthStar Finance" },
+      headers: { Authorization: `Bearer ${env.OPENROUTER_API_KEY}`, "Content-Type": "application/json", "HTTP-Referer": "https://northstarfinance.uk", "X-Title": "NorthStar Finance" },
       body: JSON.stringify({ model: env.CHAT_MODEL || MODEL, max_tokens: 3000, reasoning: { effort: "low" }, temperature: 0.2, messages: [{ role: "system", content: SYSTEM }, { role: "user", content: prompt }] }),
     });
   } catch { return json(502, { error: "Couldn't reach the AI. Try again." }); }
