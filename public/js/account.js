@@ -1,5 +1,5 @@
 // Accounts and saved valuations (browser side).
-import { loadSandbox, saveSandbox, KEYS } from "/js/sandbox.js?v=2";
+import { loadSandbox, saveSandbox, KEYS, loadReasons, saveReasons } from "/js/sandbox.js?v=3";
 
 const TICKERS = ["MSFT", "AAPL", "GOOGL", "NVDA", "META", "AMZN", "ORCL"];
 
@@ -86,7 +86,7 @@ export function clearCurrent() { try { localStorage.removeItem(CUR); } catch {} 
 // Start a brand-new valuation: forget the one being edited and reset every company's sliders and scenario.
 export function startNew() {
   clearCurrent();
-  TICKERS.forEach((t) => { saveSandbox(t, {}); try { localStorage.removeItem("macro:" + t); } catch {} });
+  TICKERS.forEach((t) => { saveSandbox(t, {}); saveReasons(t, {}); try { localStorage.removeItem("macro:" + t); } catch {} });
 }
 
 // Load a saved valuation back into the app so the user can keep working on it.
@@ -97,12 +97,13 @@ export function applyValuation(v) {
   [...KEYS, "waccOverride"].forEach((k) => { if (typeof sb[k] === "number" && isFinite(sb[k])) clean[k] = sb[k]; });
   saveSandbox(v.ticker, clean);
   if (v.data?.macro) saveMacro(v.ticker, v.data.macro);
+  if (v.data?.reasons && typeof v.data.reasons === "object") saveReasons(v.ticker, v.data.reasons);
   try { localStorage.setItem("lastTicker", v.ticker); } catch {}
   setCurrent({ id: v.id, name: v.name, ticker: v.ticker });
 }
 
 export function snapshot(t) {
-  return { sandbox: loadSandbox(t), macro: loadMacro(t) };
+  return { sandbox: loadSandbox(t), macro: loadMacro(t), reasons: loadReasons(t) };
 }
 
 export async function listValuations() {

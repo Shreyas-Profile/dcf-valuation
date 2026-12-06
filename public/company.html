@@ -75,6 +75,25 @@
   .group { font-size: 12px; font-weight: 600; color: var(--accent); margin: 18px 0 2px; letter-spacing: .02em; }
   .group:first-of-type { margin-top: 0; }
   .slider.off { opacity: .4; }
+  .glance { display: grid; grid-template-columns: 1.25fr 1fr; align-items: center; gap: 12px; padding: 14px 16px; }
+  .gauge-wrap svg { width: 100%; height: auto; display: block; }
+  .gauge-num { font-family: var(--mono); font-size: 26px; margin-top: 2px; }
+  .gauge-word { font-size: 13px; font-weight: 600; margin-top: 2px; }
+  .moved-row { display: grid; grid-template-columns: minmax(0,1.5fr) minmax(0,1fr) 58px; align-items: center; gap: 10px; padding: 7px 0; font-size: 13px; border-top: 1px solid var(--border); }
+  .moved-row:first-child { border-top: none; }
+  .moved-row .lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .moved-row .trk { position: relative; height: 10px; background: var(--surface-2); border-radius: 5px; }
+  .moved-row .trk::after { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1.5px; background: var(--muted); opacity: .6; }
+  .moved-row .trk i { position: absolute; top: 0; bottom: 0; border-radius: 5px; }
+  .moved-row .amt { font-family: var(--mono); font-size: 12.5px; text-align: right; }
+  .moved-empty { color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+  .rev-wrap svg { width: 100%; height: 150px; display: block; }
+  .reason { margin: 2px 0 6px; padding: 12px; border-radius: 12px; background: var(--surface-2); border: 1px dashed var(--border); }
+  .reason label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .reason textarea { width: 100%; min-height: 58px; resize: vertical; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 9px 11px; font: 14px/1.45 Inter, sans-serif; outline: none; }
+  .reason textarea:focus { border-color: var(--accent); }
+  .reason-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 12px; color: var(--muted); }
+  .reason-foot button { display: inline-flex; align-items: center; gap: 5px; background: none; border: none; color: var(--accent); font: 600 12.5px Inter, sans-serif; cursor: pointer; padding: 4px 0; }
   .rate-note { font-size: 12px; color: var(--muted); background: var(--surface-2); border-radius: 10px; padding: 8px 10px; margin-top: 4px; }
   .sens-wrap { overflow-x: auto; margin: 0 -4px; }
   .sens { width: 100%; border-collapse: separate; border-spacing: 3px; font-family: var(--mono); font-size: 11.5px; }
@@ -190,9 +209,29 @@
       <div class="warn" id="s-warn" role="status"></div>
     </div>
 
+    <div class="card glance">
+      <div class="gauge-wrap"><svg id="s-gauge" viewBox="0 0 240 132" role="img" aria-label="Your value compared with the market price"></svg></div>
+      <div class="glance-side">
+        <div class="label">Compared with the market price</div>
+        <div class="gauge-num" id="s-gnum">–</div>
+        <div class="gauge-word" id="s-gword"></div>
+      </div>
+    </div>
+
     <div class="card" id="s-sliders"></div>
 
     <button class="reset" id="s-reset" disabled>Reset all</button>
+
+    <div class="card" id="s-moved-card">
+      <h2>What moved your value</h2>
+      <div id="s-moved"></div>
+    </div>
+
+    <div class="card">
+      <h2>Revenue forecast</h2>
+      <div class="rev-wrap"><svg id="s-rev" viewBox="0 0 320 150" preserveAspectRatio="none" role="img" aria-label="Revenue forecast, yours compared with the base case"></svg></div>
+      <div class="legend"><span><i style="background:var(--muted)"></i>Base</span><span><i style="background:var(--accent)"></i>Yours</span><span id="s-rev-end"></span></div>
+    </div>
 
     <div class="card">
       <h2>Sensitivity table</h2>
@@ -218,7 +257,7 @@
 
 <script type="module">
 import { runDcf, sensitivity } from "/js/dcf.js?v=2";
-import { KEYS, sandboxChanges, loadSandbox, saveSandbox } from "/js/sandbox.js?v=2";
+import { KEYS, sandboxChanges, loadSandbox, saveSandbox, REASONS, REASON_MAX, loadReasons, saveReasons } from "/js/sandbox.js?v=3";
 
 const $ = (id) => document.getElementById(id);
 const pct = (x, d = 1) => (x * 100).toFixed(d) + "%";
@@ -395,6 +434,7 @@ function renderSens(el, changes, liveForRun) {
 // The step nearest the model's number is its exact value, so moving a slider back to where it started
 // gives exactly his base case (browsers round slider values, so his 43.1378% can't be a step itself).
 let SLIDERS = [];
+const histGrowth = () => { const r = model.historical.revenue; let s = 0; for (let i = 1; i < r.length; i++) s += r[i] / r[i - 1] - 1; return s / (r.length - 1); };
 function makeSliders() {
   const d = model.drivers;
   const yr = model.forecastYears[0];
@@ -403,20 +443,25 @@ function makeSliders() {
     { group: "Revenue" },
     { key: "growthStart", label: `Revenue growth (${yr})`, lo: -0.10, hi: Math.max(0.5, d.growth[0] + 0.25), step: 0.005, show: (v) => pct(v), base: d.growth[0] },
     { key: "growthStep", label: "Growth change / yr", lo: Math.min(-0.03, d.growth[1] - d.growth[0] - 0.02), hi: Math.max(0.03, d.growth[1] - d.growth[0] + 0.02), step: 0.0005, show: perYr, base: d.growth[1] - d.growth[0] },
+    { reason: "growth" },
     { group: "Margins & reinvestment" },
     { key: "ebitMargin", label: `EBIT margin (${yr})`, lo: 0, hi: 0.70, step: 0.005, show: (v) => pct(v), base: d.ebitMargin[0] },
     { key: "marginStep", label: "Margin change / yr", lo: Math.min(-0.02, d.ebitMargin[1] - d.ebitMargin[0] - 0.02), hi: Math.max(0.02, d.ebitMargin[1] - d.ebitMargin[0] + 0.02), step: 0.0005, show: perYr, base: d.ebitMargin[1] - d.ebitMargin[0] },
+    { reason: "margin" },
     { key: "daPct", label: "D&A % of revenue", lo: 0, hi: 0.20, step: 0.0025, show: (v) => pct(v), base: d.daPct[0] },
     { key: "capexStart", label: `CapEx % of revenue (${yr})`, lo: 0, hi: 0.40, step: 0.0025, show: (v) => pct(v), base: d.capexPct[0] },
     { key: "capexStep", label: "CapEx change / yr", lo: Math.min(-0.02, d.capexPct[1] - d.capexPct[0] - 0.01), hi: Math.max(0.02, d.capexPct[1] - d.capexPct[0] + 0.01), step: 0.0005, show: perYr, base: d.capexPct[1] - d.capexPct[0] },
+    { reason: "capex" },
     { key: "tax", label: "Tax rate", lo: 0, hi: 0.40, step: 0.005, show: (v) => pct(v), base: d.tax[0] },
     { group: "Discount rate (WACC)" },
     { key: "riskFree", label: "Risk-free rate", rate: true, lo: 0, hi: 0.10, step: 0.0005, show: (v) => pct(v, 2), base: live.riskFree },
     { key: "beta", label: "Beta", rate: true, lo: 0, hi: 3.5, step: 0.01, show: (v) => v.toFixed(2), base: live.beta },
     { key: "erp", label: "Equity risk premium", rate: true, lo: 0, hi: 0.10, step: 0.0005, show: (v) => pct(v, 2), base: model.rates.erp },
     { key: "wacc", label: "WACC", lo: 0.03, hi: 0.25, step: 0.001, show: (v) => pct(v, 2), base: base.wacc },
+    { reason: "wacc" },
     { group: "Long term" },
     { key: "terminalGrowth", label: "Terminal growth", lo: 0, hi: 0.05, step: 0.0025, show: (v) => pct(v, 2), base: model.rates.terminalGrowth },
+    { reason: "terminal" },
   ];
   SLIDERS.forEach((s) => {
     if (!s.key) return;
@@ -467,15 +512,35 @@ const setSliders = () => realSliders().forEach((s) => ($("sl-" + s.key).value = 
 
 function buildSliders() {
   makeSliders();
+  const REASON_HINT = {
+    growth: `e.g. ${model.name}'s revenue grew about ${pct(histGrowth())} a year recently, and…`,
+    margin: `e.g. ${model.name}'s EBIT margin has been around ${pct(model.historical.ebit.at(-1) / model.historical.revenue.at(-1))}, because…`,
+    capex: "e.g. it is spending heavily on data centres now, but this should slow because…",
+    wacc: "e.g. the beta looks high/low because…, so the risk is…",
+    terminal: "e.g. long-run growth should be close to GDP growth because…",
+  };
+  const reasons = loadReasons(ticker);
   $("s-sliders").innerHTML = SLIDERS.map((s) => s.group
     ? `<h3 class="group">${s.group}</h3>`
+    : s.reason
+    ? `<div class="reason"><label for="rs-${s.reason}">Why this ${REASONS.find((r) => r.key === s.reason).label}?</label>
+      <textarea id="rs-${s.reason}" data-reason="${s.reason}" rows="2" maxlength="${REASON_MAX}" placeholder="${REASON_HINT[s.reason].replace(/"/g, "&quot;")}"></textarea>
+      <div class="reason-foot"><button type="button" data-ask="${s.reason}"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z"/></svg>Research with AI</button><span id="rc-${s.reason}">0/${REASON_MAX}</span></div></div>`
     : `<div class="slider" id="row-${s.key}">
       <label class="slider-head" for="sl-${s.key}"><span>${s.label}</span><output id="out-${s.key}"></output></label>
       <div class="slider-sub"><span>Base ${s.show(s.base)}</span><button type="button" data-reset="${s.key}" hidden>reset</button></div>
       <input type="range" id="sl-${s.key}" data-key="${s.key}" min="${s.min}" max="${s.max}" step="${s.step}" value="${sliderValue(s)}">
     </div>`).join("") + `<p class="rate-note" id="rate-note" hidden>WACC set directly, so the 3 sliders above are off.</p>`;
 
+  REASONS.forEach(({ key }) => { const t = $("rs-" + key); t.value = reasons[key] || ""; $("rc-" + key).textContent = `${t.value.length}/${REASON_MAX}`; });
   $("s-sliders").addEventListener("input", (e) => {
+    if (e.target.dataset.reason) {
+      const all = {};
+      REASONS.forEach(({ key }) => (all[key] = $("rs-" + key).value));
+      saveReasons(ticker, all);
+      $("rc-" + e.target.dataset.reason).textContent = `${e.target.value.length}/${REASON_MAX}`;
+      return;
+    }
     const s = byKey(e.target.dataset.key);
     if (!s) return;
     const v = parseFloat(e.target.value);
@@ -490,6 +555,18 @@ function buildSliders() {
     renderSandbox();
   });
   $("s-sliders").addEventListener("click", (e) => {
+    const ask = e.target.closest("[data-ask]")?.dataset.ask;
+    if (ask) {
+      const Q = {
+        growth: `What has ${model.name}'s revenue growth been recently, and what could drive it over the next 10 years?`,
+        margin: `What is ${model.name}'s operating (EBIT) margin, and what could push it up or down?`,
+        capex: `How much is ${model.name} spending on CapEx and why? Will it stay this high?`,
+        wacc: `Is ${model.name} a risky stock? Explain its beta and what a sensible WACC would be.`,
+        terminal: `What long-term growth rate is sensible for ${model.name} after 10 years, and why?`,
+      };
+      window.dcfAsk?.(Q[ask]);
+      return;
+    }
     const k = e.target.dataset.reset;
     if (!k) return;
     if (k === "wacc") state.waccOverride = null;
@@ -502,6 +579,58 @@ function buildSliders() {
     setSliders();
     renderSandbox();
   });
+}
+
+// ----- Sandbox pictures -----
+function drawGauge(value) {
+  const svg = $("s-gauge");
+  if (livePrice == null || value == null) { svg.innerHTML = ""; $("s-gnum").textContent = "–"; $("s-gword").textContent = ""; return; }
+  const up = value / livePrice - 1, baseUp = base.sharePrice / livePrice - 1;
+  const ang = (u) => Math.PI * (1 - (Math.max(-1, Math.min(1, u)) + 1) / 2); // -100% = left, +100% = right
+  const pt = (a, r) => [120 + r * Math.cos(a), 120 - r * Math.sin(a)];
+  const arc = (a0, a1, r) => { const [x0, y0] = pt(a0, r), [x1, y1] = pt(a1, r); return `M${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`; };
+  const [nx, ny] = pt(ang(up), 84), [bx0, by0] = pt(ang(baseUp), 90), [bx1, by1] = pt(ang(baseUp), 112);
+  svg.innerHTML = `<defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#ff5c5c"/><stop offset=".5" stop-color="#f5c542"/><stop offset="1" stop-color="#2fd27a"/></linearGradient></defs>
+    <path d="${arc(Math.PI, 0, 100)}" fill="none" stroke="url(#gg)" stroke-width="16" stroke-linecap="round"/>
+    <line x1="${bx0.toFixed(1)}" y1="${by0.toFixed(1)}" x2="${bx1.toFixed(1)}" y2="${by1.toFixed(1)}" stroke="var(--text)" stroke-width="2" stroke-dasharray="3 2" opacity=".7"/>
+    <line x1="120" y1="120" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="var(--text)" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="120" cy="120" r="8" fill="var(--text)"/>
+    <text x="20" y="131" font-size="11" fill="var(--muted)" text-anchor="middle" font-family="Inter,sans-serif">−100%</text>
+    <text x="220" y="131" font-size="11" fill="var(--muted)" text-anchor="middle" font-family="Inter,sans-serif">+100%</text>`;
+  $("s-gnum").textContent = (up >= 0 ? "+" : "−") + pct(Math.abs(up), 0);
+  $("s-gnum").className = "gauge-num " + (up >= 0 ? "up" : "down");
+  $("s-gword").textContent = Math.abs(up) < 0.1 ? "About fairly valued" : up > 0 ? "Undervalued by your model" : "Overvalued by your model";
+  $("s-gword").className = "gauge-word " + (Math.abs(up) < 0.1 ? "" : up > 0 ? "up" : "down");
+}
+
+// Effect of each moved slider on its own (everything else at the base case).
+function drawMoved(total) {
+  const moved = realSliders().filter((s) => isChanged(s.key));
+  if (!moved.length) { $("s-moved").innerHTML = `<p class="moved-empty">Move a slider to see how much each change adds to or takes away from the value.</p>`; return; }
+  const rows = moved.map((s) => {
+    const one = s.key === "wacc" ? { waccOverride: state.waccOverride } : { [s.key]: state[s.key] };
+    const { ch, runLive } = sandboxChanges(model, live, one);
+    const r = runDcf(model, runLive, ch);
+    return { label: s.label.replace(/ \(.*\)$/, ""), d: r.valid ? r.sharePrice - base.sharePrice : null };
+  }).sort((a, b) => Math.abs(b.d ?? 0) - Math.abs(a.d ?? 0));
+  const max = Math.max(1, ...rows.map((r) => Math.abs(r.d ?? 0)));
+  const fmt = (d) => d == null ? "–" : (d >= 0 ? "+" : "−") + "$" + Math.abs(d).toFixed(0);
+  $("s-moved").innerHTML = rows.map((r) => {
+    const w = r.d == null ? 0 : (Math.abs(r.d) / max) * 50;
+    return `<div class="moved-row"><span class="lbl">${r.label}</span><span class="trk"><i style="${(r.d ?? 0) >= 0 ? "left:50%" : "right:50%"};width:${w.toFixed(1)}%;background:${(r.d ?? 0) >= 0 ? "var(--accent)" : "var(--down)"}"></i></span><span class="amt ${(r.d ?? 0) >= 0 ? "up" : "down"}">${fmt(r.d)}</span></div>`;
+  }).join("") + (moved.length > 1 && total != null ? `<div class="moved-row" style="font-weight:700"><span class="lbl">Total</span><span></span><span class="amt ${total >= 0 ? "up" : "down"}">${fmt(total)}</span></div>` : "");
+}
+
+function drawRevenue(r) {
+  const svg = $("s-rev");
+  const a = base.years.map((y) => y.revenue), b = r.years.map((y) => y.revenue);
+  const max = Math.max(...a, ...b) * 1.08, min = Math.min(...a, ...b, model.historical.revenue.at(-1)) * 0.9;
+  const X = (i) => 8 + (i / 9) * 304, Y = (v) => 140 - ((v - min) / (max - min)) * 130;
+  const path = (arr) => arr.map((v, i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1)).join(" ");
+  svg.innerHTML = `<path d="${path(b)} L${X(9)} 150 L${X(0)} 150 Z" fill="var(--accent)" opacity=".12"/>
+    <path d="${path(a)}" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>
+    <path d="${path(b)}" fill="none" stroke="var(--accent)" stroke-width="3" vector-effect="non-scaling-stroke"/>`;
+  $("s-rev-end").textContent = `${model.forecastYears.at(-1)}: ${big(b.at(-1))} vs ${big(a.at(-1))}`;
 }
 
 function renderSandbox() {
@@ -547,7 +676,10 @@ function renderSandbox() {
     $("s-delta").textContent = changed.length ? `${chg >= 0 ? "+" : "−"}${pct(Math.abs(chg))}` : "";
     $("s-delta").className = "delta " + (chg >= 0 ? "up" : "down");
     bars($("s-bars"), $("s-bars-x"), r, base);
+    drawRevenue(r);
   }
+  drawGauge(r.valid ? r.sharePrice : null);
+  drawMoved(r.valid ? r.sharePrice - base.sharePrice : null);
   renderSens($("s-sens"), ch, runLive);
 }
 
@@ -588,6 +720,8 @@ window.dcfChatContext = () => {
       if (warn.classList.contains("show")) lines.push(`Warning shown: ${warn.textContent}`);
     } else lines.push("Sandbox: no sliders moved yet (equals the base case).");
   }
+  const rs = loadReasons(ticker);
+  if (Object.keys(rs).length) lines.push("User's own reasoning for their assumptions: " + REASONS.filter((r) => rs[r.key]).map((r) => `${r.label}: "${rs[r.key]}"`).join("; "));
   return lines.join("\n");
 };
 
@@ -595,6 +729,6 @@ if (!ticker) fail("No company selected.");
 else load().catch((e) => { console.error(e); fail("Something went wrong loading this company."); });
 </script>
 <script type="module" src="/js/flow.js?v=3"></script>
-<script type="module" src="/js/chat.js?v=1" data-bottom="84"></script>
+<script type="module" src="/js/chat.js?v=2" data-bottom="84"></script>
 </body>
 </html>

@@ -28,6 +28,17 @@
   .msg { font-size: 13.5px; margin-top: 10px; line-height: 1.5; }
   .msg.ok { color: var(--accent); } .msg.err { color: var(--down); }
   #gbtn { min-height: 44px; margin-top: 12px; }
+  .ring { display: grid; grid-template-columns: 96px 1fr; gap: 16px; align-items: center; margin-top: 14px; }
+  .ring svg { width: 96px; height: 96px; }
+  .ring b { display: block; font-size: 14px; font-weight: 600; line-height: 1.45; }
+  .ring span { color: var(--muted); font-size: 13px; }
+  .mrow { padding: 10px 0; border-top: 1px solid var(--border); }
+  .mrow .top { display: flex; justify-content: space-between; gap: 10px; font-weight: 600; font-size: 14px; }
+  .mrow .top em { font-style: normal; font-family: var(--mono); font-weight: 500; }
+  .mrow .mbar { height: 6px; border-radius: 3px; background: var(--surface-2); margin: 6px 0; overflow: hidden; }
+  .mrow .mbar i { display: block; height: 100%; border-radius: 3px; }
+  .mrow p { color: var(--muted); font-size: 13px; line-height: 1.5; }
+  .tip { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--accent-soft); font-size: 13.5px; line-height: 1.5; }
   .done-box { text-align: center; padding: 8px 0 4px; }
   .done-box .tick { width: 56px; height: 56px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; margin: 0 auto 12px; font-size: 26px; font-weight: 800; }
 </style>
@@ -60,6 +71,15 @@
     <div class="card">
       <h2>What you changed</h2>
       <div class="changes" id="changes"></div>
+    </div>
+
+    <div class="card" id="score-card">
+      <h2>AI score</h2>
+      <p class="label" style="line-height:1.5" id="score-intro">Get your assumptions marked out of 100. The AI checks whether your numbers are realistic and how well you explained them in the Sandbox's "Why?" boxes.</p>
+      <div id="score-reasons" class="label" style="margin-top:8px"></div>
+      <button class="btn primary" id="score-btn" type="button">Get my AI score</button>
+      <div id="score-out" hidden></div>
+      <p class="msg" id="score-msg" hidden></p>
     </div>
 
     <div class="card" id="save-card">
@@ -99,9 +119,9 @@
 <script type="module">
 import { loadAll, usd, signedPct, pct, lastTicker, rememberTicker, wireNav } from "/js/data.js?v=5";
 import { runDcf } from "/js/dcf.js?v=2";
-import { sandboxChanges, sandboxBase, hasSandbox } from "/js/sandbox.js?v=2";
+import { sandboxChanges, sandboxBase, hasSandbox, REASONS } from "/js/sandbox.js?v=3";
 import { byId, runScenario, STRENGTHS } from "/js/scenarios.js?v=2";
-import { getMe, googleButton, snapshot, getCurrent, setCurrent, saveValuation, esc } from "/js/account.js?v=3";
+import { getMe, googleButton, snapshot, getCurrent, setCurrent, saveValuation, esc } from "/js/account.js?v=4";
 
 const $ = (id) => document.getElementById(id);
 const t = lastTicker();
@@ -162,6 +182,60 @@ $("changes").innerHTML = (changed.length
 
 summary = { baseValue: base.sharePrice, sandboxValue: value, price: co.price, scenario: sc ? sc.id : null, scenarioValue: macroValue, savedAt: Date.now() };
 
+// ----- AI score -----
+let aiScore = null;
+const reasons = snap.reasons || {};
+const nReasons = REASONS.filter((r) => reasons[r.key]).length;
+$("score-reasons").innerHTML = `You've written reasons for <b style="color:var(--text)">${nReasons} of ${REASONS.length}</b> main assumptions.` +
+  (nReasons < REASONS.length ? ` <a href="/company?t=${t}#sandbox" style="color:var(--accent)">Add more in the Sandbox</a> for a better score.` : "");
+const sv = (k) => (typeof snap.sandbox[k] === "number" ? snap.sandbox[k] : b[k]);
+const ppy = (v) => (v >= 0 ? "+" : "−") + Math.abs(v * 100).toFixed(2) + " pp a year";
+const hist = co.model.historical;
+const g = hist.revenue.slice(1).map((r, i) => pct(r / hist.revenue[i] - 1));
+const em = hist.ebit.map((e, i) => pct(e / hist.revenue[i]));
+const cx = hist.capex.map((c, i) => pct(c / hist.revenue[i]));
+function scoreItems() {
+  return [
+    { metric: "Revenue growth", base: `${pct(b.growthStart)} in year 1, ${ppy(b.growthStep)}`, yours: `${pct(sv("growthStart"))} in year 1, ${ppy(sv("growthStep"))}`, reason: reasons.growth || "" },
+    { metric: "EBIT margin", base: `${pct(b.ebitMargin)} in year 1, ${ppy(b.marginStep)}`, yours: `${pct(sv("ebitMargin"))} in year 1, ${ppy(sv("marginStep"))}`, reason: reasons.margin || "" },
+    { metric: "CapEx", base: `${pct(b.capexStart)} of revenue in year 1, ${ppy(b.capexStep)}`, yours: `${pct(sv("capexStart"))} of revenue in year 1, ${ppy(sv("capexStep"))}`, reason: reasons.capex || "" },
+    { metric: "WACC", base: pct(base.wacc, 2), yours: pct(mine.wacc, 2), reason: reasons.wacc || "" },
+    { metric: "Terminal growth", base: pct(base.terminalGrowth, 2), yours: pct(mine.terminalGrowth, 2), reason: reasons.terminal || "" },
+  ];
+}
+const col = (x) => (x >= 70 ? "var(--accent)" : x >= 45 ? "#f5c542" : "var(--down)");
+function drawScore(sc) {
+  const r = 40, c = 2 * Math.PI * r, off = c * (1 - sc.score / 100);
+  $("score-out").innerHTML = `<div class="ring"><svg viewBox="0 0 96 96" aria-label="Score ${sc.score} out of 100">
+      <circle cx="48" cy="48" r="${r}" fill="none" stroke="var(--surface-2)" stroke-width="9"/>
+      <circle cx="48" cy="48" r="${r}" fill="none" stroke="${col(sc.score)}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 48 48)"/>
+      <text x="48" y="54" text-anchor="middle" font-size="24" font-weight="800" fill="var(--text)" font-family="Inter,sans-serif">${sc.score}</text></svg>
+    <div><b>${esc(sc.verdict)}</b><span>out of 100</span></div></div>` +
+    sc.metrics.map((m) => `<div class="mrow"><div class="top"><span>${esc(m.metric)}</span><em style="color:${col(m.score)}">${m.score}</em></div>
+      <div class="mbar"><i style="width:${m.score}%;background:${col(m.score)}"></i></div><p>${esc(m.comment)}</p></div>`).join("") +
+    (sc.tip ? `<div class="tip"><b>Top tip:</b> ${esc(sc.tip)}</div>` : "");
+  $("score-out").hidden = false;
+  $("score-btn").textContent = "Score again";
+}
+$("score-btn").addEventListener("click", async () => {
+  $("score-btn").disabled = true;
+  $("score-btn").textContent = "Marking…";
+  $("score-msg").hidden = true;
+  try {
+    const res = await fetch("/api/score", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
+      company: co.model.name, ticker: t, items: scoreItems(),
+      history: `revenue growth ${g.join(", ")} (${hist.years[1]}–${hist.years.at(-1)}); EBIT margin ${em.join(", ")}; CapEx ${cx.join(", ")} of revenue; beta ${co.live.beta.toFixed(2)}; risk-free rate ${pct(co.live.riskFree, 2)}`,
+      values: `base case ${usd(base.sharePrice)}, student's value ${value != null ? usd(value) : "invalid"}, market price ${co.price != null ? usd(co.price) : "unknown"}` }) });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(j.error || "Couldn't get a score.");
+    aiScore = { ...j, at: Date.now() };
+    drawScore(aiScore);
+  } catch (e) {
+    $("score-msg").hidden = false; $("score-msg").className = "msg err"; $("score-msg").textContent = e.message;
+    $("score-btn").textContent = "Get my AI score";
+  } finally { $("score-btn").disabled = false; }
+});
+
 const cur = getCurrent();
 const editing = cur && cur.ticker === t ? cur : null;
 $("name").value = editing ? editing.name : `${co.model.name} · ${new Date().toLocaleDateString([], { day: "numeric", month: "short" })}`;
@@ -176,7 +250,7 @@ async function doSave(asNew) {
   $("save").disabled = $("save-new").disabled = true;
   msg("");
   try {
-    const v = await saveValuation({ id: asNew ? undefined : editing?.id, name: $("name").value, ticker: t, data: { ...snap, summary } });
+    const v = await saveValuation({ id: asNew ? undefined : editing?.id, name: $("name").value, ticker: t, data: { ...snap, summary: { ...summary, aiScore: aiScore?.score ?? null }, aiScore } });
     setCurrent({ id: v.id, name: v.name, ticker: v.ticker });
     $("save-card").hidden = true;
     $("done-card").hidden = false;
@@ -197,6 +271,6 @@ function showAccount(user) {
 showAccount(await getMe());
 </script>
 <script type="module" src="/js/flow.js?v=3"></script>
-<script type="module" src="/js/chat.js?v=1" data-bottom="84"></script>
+<script type="module" src="/js/chat.js?v=2" data-bottom="84"></script>
 </body>
 </html>

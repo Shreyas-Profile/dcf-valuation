@@ -4,7 +4,7 @@ import { json, sameSite, currentUser, db, randomId } from "../../../lib/auth.js"
 
 const TICKERS = ["MSFT", "AAPL", "GOOGL", "NVDA", "META", "AMZN", "ORCL"];
 const MAX_PER_USER = 50;
-const MAX_DATA = 8000;
+const MAX_DATA = 16000;
 
 const row = (r) => ({ id: r.id, name: r.name, ticker: r.ticker, data: JSON.parse(r.data), createdAt: r.created_at, updatedAt: r.updated_at });
 

@@ -57,3 +57,29 @@ export function saveSandbox(ticker, saved) {
 }
 
 export const hasSandbox = (saved) => Object.keys(saved).length > 0;
+
+// ----- The user's reasoning for the main assumptions (kept per company, saved with a valuation) -----
+export const REASONS = [
+  { key: "growth", label: "revenue growth" },
+  { key: "margin", label: "EBIT margin" },
+  { key: "capex", label: "CapEx" },
+  { key: "wacc", label: "WACC (discount rate)" },
+  { key: "terminal", label: "terminal growth" },
+];
+export const REASON_MAX = 600;
+export function loadReasons(ticker) {
+  try {
+    const raw = JSON.parse(localStorage.getItem("reasons:" + ticker) || "null") || {};
+    const out = {};
+    REASONS.forEach(({ key }) => { if (typeof raw[key] === "string" && raw[key].trim()) out[key] = raw[key].slice(0, REASON_MAX); });
+    return out;
+  } catch { return {}; }
+}
+export function saveReasons(ticker, reasons) {
+  try {
+    const clean = {};
+    REASONS.forEach(({ key }) => { if (typeof reasons[key] === "string" && reasons[key].trim()) clean[key] = reasons[key].slice(0, REASON_MAX); });
+    if (Object.keys(clean).length) localStorage.setItem("reasons:" + ticker, JSON.stringify(clean));
+    else localStorage.removeItem("reasons:" + ticker);
+  } catch {}
+}

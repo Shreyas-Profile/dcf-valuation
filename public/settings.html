@@ -108,7 +108,7 @@
 </nav>
 
 <script type="module">
-import { getMe, googleButton, signOut, signOutEverywhere, deleteAccount, getPrefs, savePrefs, syncPrefs, esc } from "/js/account.js?v=3";
+import { getMe, googleButton, signOut, signOutEverywhere, deleteAccount, getPrefs, savePrefs, syncPrefs, esc } from "/js/account.js?v=4";
 
 const $ = (id) => document.getElementById(id);
 const COMPANIES = [["MSFT", "Microsoft"], ["AAPL", "Apple"], ["GOOGL", "Alphabet"], ["NVDA", "NVIDIA"], ["META", "Meta"], ["AMZN", "Amazon"], ["ORCL", "Oracle"]];
@@ -184,6 +184,6 @@ if (user) await syncPrefs(true);
 drawAccount();
 drawPrefs();
 </script>
-<script type="module" src="/js/chat.js?v=1" data-bottom="84"></script>
+<script type="module" src="/js/chat.js?v=2" data-bottom="84"></script>
 </body>
 </html>

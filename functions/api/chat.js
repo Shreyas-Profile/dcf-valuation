@@ -96,7 +96,8 @@ export async function onRequestPost({ request, env }) {
       body: JSON.stringify({
         model: env.CHAT_MODEL || MODEL,
         messages: [{ role: "system", content: system }, ...clean],
-        max_tokens: 700,
+        max_tokens: 2000,
+        reasoning: { effort: "low" },
         temperature: 0.4,
         stream: true,
       }),

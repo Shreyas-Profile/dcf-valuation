@@ -168,7 +168,7 @@
 </div>
 
 <script type="module">
-import { getMe, syncPrefs, googleButton, listValuations, getValuation, applyValuation, deleteValuation, startNew, getCurrent, esc } from "/js/account.js?v=3";
+import { getMe, syncPrefs, googleButton, listValuations, getValuation, applyValuation, deleteValuation, startNew, getCurrent, esc } from "/js/account.js?v=4";
 
 const $ = (id) => document.getElementById(id);
 const NAMES = { MSFT: "Microsoft", AAPL: "Apple", GOOGL: "Alphabet", NVDA: "NVIDIA", META: "Meta", AMZN: "Amazon", ORCL: "Oracle" };
@@ -216,7 +216,7 @@ async function drawMine(user) {
     const val = s.sandboxValue ?? s.baseValue;
     return `<div class="val${cur?.id === v.id ? " current" : ""}">
       <b>${esc(v.name)}</b>
-      <span class="meta">${NAMES[v.ticker] || v.ticker} · ${money(val)} per share · ${when(v.updatedAt)}</span>
+      <span class="meta">${NAMES[v.ticker] || v.ticker} · ${money(val)} per share${typeof s.aiScore === "number" ? ` · AI score ${s.aiScore}` : ""} · ${when(v.updatedAt)}</span>
       <span class="acts"><button class="btn sm primary" data-open="${esc(v.id)}" type="button">Continue</button>
       <button class="btn sm ghost danger" data-del="${esc(v.id)}" type="button" aria-label="Delete ${esc(v.name)}">✕</button></span></div>`;
   }).join("");
@@ -275,6 +275,6 @@ syncPrefs(!!user);
 drawAccount(user);
 drawMine(user);
 </script>
-<script type="module" src="/js/chat.js?v=1" data-bottom="20"></script>
+<script type="module" src="/js/chat.js?v=2" data-bottom="20"></script>
 </body>
 </html>

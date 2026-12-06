@@ -222,6 +222,17 @@ async function ask(q) {
 }
 
 fab.addEventListener("click", open);
+// Other pages can open the chat with a question ready to send: window.dcfAsk("…")
+window.dcfAsk = (q) => {
+  open();
+  setTimeout(() => {
+    input.value = q;
+    input.style.height = "auto";
+    input.style.height = Math.min(input.scrollHeight, 120) + "px";
+    input.focus();
+    input.setSelectionRange(q.length, q.length);
+  }, 80);
+};
 bg.addEventListener("click", close);
 panel.addEventListener("click", (e) => {
   const a = e.target.closest("[data-ai]")?.dataset.ai;
