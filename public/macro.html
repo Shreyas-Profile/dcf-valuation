@@ -283,7 +283,7 @@ function drawSlide() {
   if (slide === 0) {
     h = `<div class="rule"><span>${today}</span><span>Late edition</span></div>
       <span class="tag">${n.tag}</span><h3>${n.headline}</h3><p class="dek">${n.dek}</p>
-      <div class="img">${picture(s)}</div><p class="cap">Illustration: ${s.title.toLowerCase()}.</p>`;
+      <div class="img">${picture(s)}</div><p class="cap">Illustration: ${s.title}.</p>`;
   } else if (slide === 1) {
     h = `<span class="tag">${n.tag}</span><div class="body">${n.body.map((p) => `<p>${p}</p>`).join("")}</div>
       <blockquote>“${n.quote.text}”<cite>— ${n.quote.who}</cite></blockquote>`;
