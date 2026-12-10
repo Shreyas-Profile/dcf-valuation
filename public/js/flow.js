@@ -1,7 +1,7 @@
 // Step-by-step path through a valuation: Base → Sandbox → Macro → Analysis → Save.
 // Adds a step bar under the page header and a "Next" button at the bottom of the page.
 // Each step unlocks only when the one before it is finished (see isDone). Finished steps can be revisited.
-//   <script type="module" src="/js/flow.js?v=4"></script>
+//   <script type="module" src="/js/flow.js?v=5"></script>
 
 const STEPS = [
   { key: "base", label: "Base", url: (t) => `/company?t=${t}#base` },
@@ -10,6 +10,14 @@ const STEPS = [
   { key: "analysis", label: "Analysis", url: (t) => `/analysis?t=${t}` },
   { key: "save", label: "Save", url: (t) => `/save?t=${t}` },
 ];
+// One line under the step bar telling the user what to do on this step.
+const DO_TEXT = {
+  base: "This is the analyst's valuation. Read the result, then build your own.",
+  sandbox: "Move the sliders to build your own forecast, and say why.",
+  macro: "Tap a world event to read the news, then pick one to use.",
+  analysis: "See how all 7 companies compare.",
+  save: "Get your AI score, then save your valuation.",
+};
 const NEXT_TEXT = {
   base: "Next: change the assumptions",
   sandbox: "Next: test world events",
@@ -24,7 +32,7 @@ const NEXT_TEXT = {
 //   analysis → opened the Analysis page
 const HINT = {
   sandbox: "Change an assumption and write why to continue",
-  macro: "Open a world event to continue",
+  macro: "Pick a world event to continue",
 };
 const read = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch { return null; } };
 const nonEmpty = (o) => !!o && typeof o === "object" && Object.keys(o).length > 0;
@@ -74,6 +82,10 @@ const css = `
 .flow-next { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 52px; margin: 6px 0 16px; border-radius: 14px;
   background: #2fd27a; color: #04140b; font: 700 15px Inter, system-ui, sans-serif; text-decoration: none; }
 .flow-next:hover { filter: brightness(1.05); }
+.flow-hint { display: flex; gap: 8px; align-items: flex-start; margin: -6px 0 14px; padding: 10px 12px; border-radius: 12px; background: rgba(47,210,122,.08); border: 1px solid rgba(47,210,122,.22); color: #cfd5dd; font: 500 13px/1.45 Inter, system-ui, sans-serif; }
+.flow-hint b { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #2fd27a; color: #04140b; font-size: 11px; font-weight: 800; }
+html[data-theme="light"] .flow-hint { color: #2b3138; background: rgba(18,163,90,.08); border-color: rgba(18,163,90,.25); }
+html[data-theme="light"] .flow-hint b { background: #12a35a; color: #fff; }
 .flow span.lock { display: flex; flex-direction: column; align-items: center; gap: 5px; color: #59606b; font: 600 11px Inter, system-ui, sans-serif; cursor: not-allowed; }
 .flow span.lock i { width: 100%; height: 4px; border-radius: 2px; background: #1c2027; }
 .flow span.lock b { font-weight: 600; display: inline-flex; align-items: center; gap: 3px; }
@@ -85,7 +97,11 @@ const css = `
 .flow-gate a { display: inline-flex; padding: 12px 18px; border-radius: 12px; background: #2fd27a; color: #04140b; font-weight: 700; text-decoration: none; }
 html[data-theme="light"] .flow-gate { background: rgba(246,247,249,.96); }
 html[data-theme="light"] .flow-gate div { color: #111; }
-html[data-theme="light"] .flow span.lock { color: #a3a9b3; }
+html[data-theme="light"] .flow-hint { display: flex; gap: 8px; align-items: flex-start; margin: -6px 0 14px; padding: 10px 12px; border-radius: 12px; background: rgba(47,210,122,.08); border: 1px solid rgba(47,210,122,.22); color: #cfd5dd; font: 500 13px/1.45 Inter, system-ui, sans-serif; }
+.flow-hint b { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #2fd27a; color: #04140b; font-size: 11px; font-weight: 800; }
+html[data-theme="light"] .flow-hint { color: #2b3138; background: rgba(18,163,90,.08); border-color: rgba(18,163,90,.25); }
+html[data-theme="light"] .flow-hint b { background: #12a35a; color: #fff; }
+.flow span.lock { color: #a3a9b3; }
 html[data-theme="light"] .flow span.lock i, html[data-theme="light"] .flow-next.wait { background: #e6e8ec; color: #5f6773; }
 `;
 const LOCK = `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`;
@@ -113,6 +129,10 @@ function render() {
   bar.innerHTML = STEPS.map((s, i) => i > open2
     ? `<span class="lock" aria-disabled="true" title="Finish ${STEPS[open2].label} first"><i></i><b>${LOCK}${s.label}</b></span>`
     : `<a href="${s.url(t)}" class="${i === idx ? "on" : i < idx || isDone(t, s.key) ? "done" : ""}"${i === idx ? ' aria-current="step"' : ""}><i></i>${s.label}</a>`).join("");
+
+  let hint = document.querySelector(".flow-hint");
+  if (!hint) { hint = document.createElement("p"); hint.className = "flow-hint"; bar.after(hint); }
+  hint.innerHTML = `<b>${idx + 1}</b><span>${DO_TEXT[cur]}</span>`;
 
   // Landed on a step that isn't unlocked yet (e.g. from a link): cover the page and point back.
   let gate = document.querySelector(".flow-gate");

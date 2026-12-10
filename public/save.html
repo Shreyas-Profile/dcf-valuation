@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/app.css?v=1">
+<link rel="stylesheet" href="/css/app.css?v=2">
 <style>
   .big { font-family: var(--mono); font-size: 36px; letter-spacing: -.03em; margin-top: 2px; }
   .delta { font-family: var(--mono); font-size: 14px; margin-left: 8px; }
@@ -68,10 +68,10 @@
       </div>
     </div>
 
-    <div class="card">
-      <h2>What you changed</h2>
+    <details class="card fold">
+      <summary><div><h2>What you changed</h2><span class="fold-sub" id="changes-sub">Your sliders and macro event</span></div><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
       <div class="changes" id="changes"></div>
-    </div>
+    </details>
 
     <div class="card" id="score-card">
       <h2>AI score</h2>
@@ -179,6 +179,7 @@ $("changes").innerHTML = (changed.length
   ? changed.map((k) => `<div class="row"><span>${LABELS[k] || k}</span><span>${k === "waccOverride" ? pct(snap.sandbox[k], 2) : `${fmt(k, b[k])} → ${fmt(k, snap.sandbox[k])}`}</span></div>`).join("")
   : `<div class="row"><span>No sliders moved</span><span>base case</span></div>`)
   + (sc ? `<div class="row"><span>Macro scenario</span><span>${esc(sc.title)}</span></div>` : "");
+$("changes-sub").textContent = `${changed.length} slider${changed.length === 1 ? "" : "s"} moved${sc ? " · " + sc.title : ""}`;
 
 summary = { baseValue: base.sharePrice, sandboxValue: value, price: co.price, scenario: sc ? sc.id : null, scenarioValue: macroValue, savedAt: Date.now() };
 
@@ -270,7 +271,7 @@ function showAccount(user) {
 }
 showAccount(await getMe());
 </script>
-<script type="module" src="/js/flow.js?v=4"></script>
+<script type="module" src="/js/flow.js?v=5"></script>
 <script type="module" src="/js/chat.js?v=2" data-bottom="84"></script>
 </body>
 </html>

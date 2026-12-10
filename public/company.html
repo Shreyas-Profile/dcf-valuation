@@ -65,7 +65,29 @@
   details.maths summary h2 { margin: 0; }
   details.maths .chev { color: var(--muted); transition: transform .2s; }
   details.maths[open] .chev { transform: rotate(180deg); }
-  details.maths .sub-h { font-size: 13px; font-weight: 700; color: var(--accent); margin: 18px 0 4px; }
+  details.maths .sub-h { font-size: 13px; font-weight: 700; color: var(--accent); margin: 22px 0 8px; }
+  details.maths .sub-h:first-of-type { margin-top: 4px; }
+  details.card.maths { display: block; }
+  details.maths > summary { margin: 0; }
+  details.maths[open] > summary { margin-bottom: 14px; }
+  .fold-sub { display: block; font-size: 12.5px !important; color: var(--muted); margin-top: 3px; font-family: Inter, sans-serif !important; white-space: normal !important; text-transform: none; letter-spacing: 0; }
+  details.maths > summary > div { flex: 1; min-width: 0; }
+  /* Slider groups: tap a group name to open it */
+  details.sg > summary { padding: 14px 0; align-items: center; }
+  details.sg:first-of-type > summary { padding-top: 0; }
+  .sg-name { font-size: 14px; font-weight: 700; color: var(--accent); font-family: Inter, sans-serif; }
+  .sg-side { display: inline-flex; align-items: center; gap: 8px; font-family: Inter, sans-serif !important; }
+  .sg-dot { font-size: 11px; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 2px 7px; border-radius: 6px; }
+  details.sg .chev { color: var(--muted); transition: transform .2s; }
+  details.sg[open] > summary .chev { transform: rotate(180deg); }
+  details.sg[open] { padding-bottom: 8px; }
+  /* "Why?" boxes start as a small button */
+  details.reason-d { border-top: none; margin: 4px 0 10px; }
+  details.reason-d > summary { justify-content: flex-start; align-items: center; gap: 6px; padding: 9px 12px; border: 1px dashed var(--border); border-radius: 10px; color: var(--accent); font: 600 13px Inter, sans-serif; }
+  details.reason-d > summary span { font-family: Inter, sans-serif !important; font-size: 13px !important; white-space: normal !important; }
+  details.reason-d.has > summary { border-style: solid; color: var(--text); }
+  details.reason-d[open] > summary { border-radius: 10px 10px 0 0; border-bottom: none; }
+  details.reason-d .reason { margin: 0; border-radius: 0 0 12px 12px; border-top: none; }
   details:first-of-type { border-top: none; }
   summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; font-size: 14px; }
   summary::-webkit-details-marker { display: none; }
@@ -152,7 +174,7 @@
   <header>
     <a class="back" href="/dcf" aria-label="Back to companies"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></a>
     <div class="head-text">
-      <div class="eyebrow" id="eyebrow">Base case</div>
+      <div class="eyebrow" id="eyebrow">Step 1 · Base case</div>
       <h1 id="title">Loading…</h1>
     </div>
   </header>
@@ -173,24 +195,18 @@
     </div>
 
     <div class="card">
-      <h2>Free cash flow forecast</h2>
-      <div class="bars" id="b-bars"></div>
-      <div class="bar-x" id="b-bars-x"></div>
-      <div class="legend"><span>Unlevered free cash flow, FY2026–FY2035</span></div>
-    </div>
-
-    <div class="card">
-      <h2>Sensitivity table</h2>
-      <div id="b-sens"></div>
-    </div>
-
-    <div class="card">
       <h2>Key assumptions</h2>
       <div id="b-assumptions"></div>
     </div>
 
-    <details class="card maths">
-      <summary><h2>Show the maths</h2><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+    <details class="card fold maths">
+      <summary><div><h2>More detail</h2><span class="fold-sub">Cash flow chart, sensitivity table and the maths</span></div><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <h3 class="sub-h">Free cash flow forecast</h3>
+      <div class="bars" id="b-bars"></div>
+      <div class="bar-x" id="b-bars-x"></div>
+      <div class="legend"><span>Unlevered free cash flow, FY2026–FY2035</span></div>
+      <h3 class="sub-h">Sensitivity table</h3>
+      <div id="b-sens"></div>
       <h3 class="sub-h">WACC</h3>
       <div class="rows" id="b-wacc"></div>
       <h3 class="sub-h">From cash flow to share price</h3>
@@ -227,23 +243,18 @@
       <div id="s-moved"></div>
     </div>
 
-    <div class="card">
-      <h2>Revenue forecast</h2>
+    <details class="card fold maths">
+      <summary><div><h2>Charts &amp; tables</h2><span class="fold-sub">Revenue forecast, sensitivity table and free cash flow</span></div><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <h3 class="sub-h">Revenue forecast</h3>
       <div class="rev-wrap"><svg id="s-rev" viewBox="0 0 320 150" preserveAspectRatio="none" role="img" aria-label="Revenue forecast, yours compared with the base case"></svg></div>
       <div class="legend"><span><i style="background:var(--muted)"></i>Base</span><span><i style="background:var(--accent)"></i>Yours</span><span id="s-rev-end"></span></div>
-    </div>
-
-    <div class="card">
-      <h2>Sensitivity table</h2>
+      <h3 class="sub-h">Sensitivity table</h3>
       <div id="s-sens"></div>
-    </div>
-
-    <div class="card">
-      <h2>Free cash flow</h2>
+      <h3 class="sub-h">Free cash flow</h3>
       <div class="bars" id="s-bars"></div>
       <div class="bar-x" id="s-bars-x"></div>
       <div class="legend"><span><i style="background:var(--border)"></i>Base</span><span><i style="background:var(--accent)"></i>Yours</span></div>
-    </div>
+    </details>
   </section>
 </div>
 
@@ -472,6 +483,14 @@ function makeSliders() {
   });
 }
 const realSliders = () => SLIDERS.filter((s) => s.key);
+let SGROUPS = [];
+// The collapsed "Why?" button says whether the user has written a reason yet.
+function reasonLabel(key) {
+  const has = !!$("rs-" + key).value.trim();
+  const label = REASONS.find((r) => r.key === key).label;
+  $("rd-" + key).classList.toggle("has", has);
+  $("rl-" + key).textContent = has ? `✓ Your reason for the ${label}` : `+ Why this ${label}? Add your reasoning`;
+}
 const byKey = (k) => SLIDERS.find((s) => s.key === k);
 
 function defaults() {
@@ -520,25 +539,35 @@ function buildSliders() {
     terminal: "e.g. long-run growth should be close to GDP growth because…",
   };
   const reasons = loadReasons(ticker);
-  $("s-sliders").innerHTML = SLIDERS.map((s) => s.group
-    ? `<h3 class="group">${s.group}</h3>`
-    : s.reason
-    ? `<div class="reason"><label for="rs-${s.reason}">Why this ${REASONS.find((r) => r.key === s.reason).label}?</label>
+  const CHEV = `<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`;
+  // Split the slider list into its groups (Revenue, Margins…), each one a section you tap to open.
+  SGROUPS = [];
+  SLIDERS.forEach((s) => (s.group ? SGROUPS.push({ name: s.group, items: [] }) : SGROUPS.at(-1).items.push(s)));
+  const item = (s) => s.reason
+    ? `<details class="reason-d" id="rd-${s.reason}"><summary><span id="rl-${s.reason}"></span></summary><div class="reason"><label for="rs-${s.reason}">Why this ${REASONS.find((r) => r.key === s.reason).label}?</label>
       <textarea id="rs-${s.reason}" data-reason="${s.reason}" rows="2" maxlength="${REASON_MAX}" placeholder="${REASON_HINT[s.reason].replace(/"/g, "&quot;")}"></textarea>
-      <div class="reason-foot"><button type="button" data-ask="${s.reason}"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z"/></svg>Research with AI</button><span id="rc-${s.reason}">0/${REASON_MAX}</span></div></div>`
+      <div class="reason-foot"><button type="button" data-ask="${s.reason}"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z"/></svg>Research with AI</button><span id="rc-${s.reason}">0/${REASON_MAX}</span></div></div></details>`
     : `<div class="slider" id="row-${s.key}">
       <label class="slider-head" for="sl-${s.key}"><span>${s.label}</span><output id="out-${s.key}"></output></label>
       <div class="slider-sub"><span>Base ${s.show(s.base)}</span><button type="button" data-reset="${s.key}" hidden>reset</button></div>
       <input type="range" id="sl-${s.key}" data-key="${s.key}" min="${s.min}" max="${s.max}" step="${s.step}" value="${sliderValue(s)}">
-    </div>`).join("") + `<p class="rate-note" id="rate-note" hidden>WACC set directly, so the 3 sliders above are off.</p>`;
+    </div>`;
+  $("s-sliders").innerHTML = SGROUPS.map((g, i) => {
+    const open = i === 0 || g.items.some((x) => x.key && isChanged(x.key));
+    return `<details class="sg"${open ? " open" : ""}><summary><span class="sg-name">${g.name}</span><span class="sg-side"><span class="sg-dot" id="sgd-${i}" hidden>Changed</span>${CHEV}</span></summary>`
+      + g.items.map(item).join("")
+      + (g.items.some((x) => x.key === "wacc") ? `<p class="rate-note" id="rate-note" hidden>WACC set directly, so the 3 sliders above are off.</p>` : "")
+      + `</details>`;
+  }).join("");
 
-  REASONS.forEach(({ key }) => { const t = $("rs-" + key); t.value = reasons[key] || ""; $("rc-" + key).textContent = `${t.value.length}/${REASON_MAX}`; });
+  REASONS.forEach(({ key }) => { const t = $("rs-" + key); t.value = reasons[key] || ""; $("rc-" + key).textContent = `${t.value.length}/${REASON_MAX}`; reasonLabel(key); });
   $("s-sliders").addEventListener("input", (e) => {
     if (e.target.dataset.reason) {
       const all = {};
       REASONS.forEach(({ key }) => (all[key] = $("rs-" + key).value));
       saveReasons(ticker, all);
       $("rc-" + e.target.dataset.reason).textContent = `${e.target.value.length}/${REASON_MAX}`;
+      reasonLabel(e.target.dataset.reason);
       return;
     }
     const s = byKey(e.target.dataset.key);
@@ -651,6 +680,7 @@ function renderSandbox() {
     $("sl-" + k).disabled = overridden;
   });
   $("rate-note").hidden = !overridden;
+  SGROUPS.forEach((g, i) => { $("sgd-" + i).hidden = !g.items.some((x) => x.key && isChanged(x.key)); });
 
   $("s-reset").disabled = changed.length === 0;
   const close = r.valid && r.wacc - r.terminalGrowth < 0.02;
@@ -689,7 +719,7 @@ function route() {
   if (!model) return;
   $("view-base").hidden = view !== "base";
   $("view-sandbox").hidden = view !== "sandbox";
-  $("eyebrow").textContent = view === "base" ? "Base case" : "Sandbox";
+  $("eyebrow").textContent = view === "base" ? "Step 1 · Base case" : "Step 2 · Sandbox";
 }
 window.addEventListener("hashchange", () => { route(); window.scrollTo(0, 0); });
 // Keep the sandbox result box glued right under the top bar (no see-through gap).
@@ -728,7 +758,7 @@ window.dcfChatContext = () => {
 if (!ticker) fail("No company selected.");
 else load().catch((e) => { console.error(e); fail("Something went wrong loading this company."); });
 </script>
-<script type="module" src="/js/flow.js?v=4"></script>
+<script type="module" src="/js/flow.js?v=5"></script>
 <script type="module" src="/js/chat.js?v=2" data-bottom="84"></script>
 </body>
 </html>
