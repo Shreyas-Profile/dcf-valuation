@@ -87,9 +87,20 @@
   .note-sm { color: var(--muted); font-size: 11.5px; margin-top: 10px; }
   .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
   .tools .mini-card, .tools button.mini-card { text-align: left; font: inherit; color: inherit; cursor: pointer; width: 100%; }
-  .learn-list { display: flex; flex-wrap: wrap; gap: 8px; }
-  .learn-list a { text-decoration: none; font-size: 13.5px; padding: 8px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); }
-  .learn-list a:hover { border-color: var(--accent); }
+  .tlist { padding: 4px 16px; }
+  .trow { display: grid; grid-template-columns: 36px 1fr 16px; align-items: center; gap: 12px; padding: 13px 0; border: none; border-top: 1px solid var(--border); background: none; width: 100%; text-align: left; font: inherit; color: inherit; text-decoration: none; cursor: pointer; }
+  .trow:first-child { border-top: none; }
+  .trow i { width: 36px; height: 36px; border-radius: 10px; background: var(--surface-2); color: var(--accent); display: grid; place-items: center; }
+  .trow b { display: block; font-size: 15px; }
+  .trow span { display: block; color: var(--muted); font-size: 13px; line-height: 1.4; margin-top: 2px; }
+  .trow .go, .learn-list .go { color: var(--muted); }
+  .trow:hover b { color: var(--accent); }
+  .soon-line { color: var(--muted); font-size: 12.5px; padding: 10px 0 12px; border-top: 1px dashed var(--border); }
+  .learn-list { display: grid; grid-template-columns: 1fr; }
+  @media (min-width: 640px) { .learn-list { grid-template-columns: 1fr 1fr; column-gap: 24px; } }
+  .learn-list a { display: grid; grid-template-columns: 26px 1fr 16px; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--border); text-decoration: none; font-size: 14.5px; font-weight: 500; }
+  .learn-list a > span { width: 26px; height: 26px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+  .learn-list a:hover { color: var(--accent); }
   footer { color: var(--muted); font-size: 12px; text-align: center; line-height: 1.6; padding: 20px 8px 10px; }
   footer a { color: var(--muted); }
 </style>
@@ -128,24 +139,25 @@
       <a class="btn" id="cont-val" href="/dcf" hidden>Continue</a>
     </div>
   </div>
-  <div class="tools">
-    <a class="mini-card" href="/macro"><i><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg></i><b>Economy scenarios</b><span>What rate hikes, recessions and AI booms do to companies.</span></a>
-    <a class="mini-card" href="/analysis"><i><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></i><b>Compare companies</b><span>Value vs price, key numbers and risks side by side.</span></a>
-    <button class="mini-card" type="button" id="ask-ai"><i><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9zM19 15l.9 2.1 2.1.9-2.1.9L19 21l-.9-2.1-2.1-.9 2.1-.9z"/></svg></i><b>Ask AI</b><span>Ask any finance question and get a simple answer.</span></button>
-    <div class="mini-card soon"><i><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></i><b>More coming</b><span>New finance tools are on the way.</span></div>
+  <h2 class="sec">More tools</h2>
+  <div class="card tlist">
+    <a class="trow" href="/macro"><i><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg></i><div><b>Economy scenarios</b><span>What rate hikes, recessions and AI booms do to companies.</span></div><svg class="go" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></a>
+    <a class="trow" href="/analysis"><i><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></i><div><b>Compare companies</b><span>Value vs price, key numbers and risks side by side.</span></div><svg class="go" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></a>
+    <button class="trow" type="button" id="ask-ai"><i><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9zM19 15l.9 2.1 2.1.9-2.1.9L19 21l-.9-2.1-2.1-.9 2.1-.9z"/></svg></i><div><b>Ask AI</b><span>Ask any finance question and get a simple answer.</span></div><svg class="go" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+    <p class="soon-line">More finance tools are on the way.</p>
   </div>
 
   <h2 class="sec">Learn finance</h2>
   <div class="card">
-    <p class="label" style="margin-bottom:12px;line-height:1.5">Short guides with a definition, the formula and a worked example.</p>
+    <p class="label" style="margin-bottom:6px;line-height:1.5">Short guides with a definition, the formula and a worked example.</p>
     <div class="learn-list">
-      <a href="/guides#discounting">Time value of money</a>
-      <a href="/guides#free-cash-flow">Free cash flow</a>
-      <a href="/guides#wacc">Cost of capital (WACC)</a>
-      <a href="/guides#net-working-capital">Working capital</a>
-      <a href="/guides#terminal-value">Terminal value</a>
-      <a href="/guides#equity-value">Enterprise vs equity value</a>
-      <a href="/guides#sbc">Stock-based pay</a>
+      <a href="/guides#discounting"><span>1</span>Time value of money<svg class="go" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></a>
+      <a href="/guides#free-cash-flow"><span>2</span>Free cash flow<svg class="go" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></a>
+      <a href="/guides#wacc"><span>3</span>Cost of capital (WACC)<svg class="go" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></a>
+      <a href="/guides#net-working-capital"><span>4</span>Working capital<svg class="go" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></a>
+      <a href="/guides#terminal-value"><span>5</span>Terminal value<svg class="go" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></a>
+      <a href="/guides#equity-value"><span>6</span>Enterprise vs equity value<svg class="go" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></a>
+      <a href="/guides#sbc"><span>7</span>Stock-based pay<svg class="go" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></a>
     </div>
   </div>
 

@@ -82,12 +82,14 @@
   details.sg[open] > summary .chev { transform: rotate(180deg); }
   details.sg[open] { padding-bottom: 8px; }
   /* "Why?" boxes start as a small button */
-  details.reason-d { border-top: none; margin: 4px 0 10px; }
-  details.reason-d > summary { justify-content: flex-start; align-items: center; gap: 6px; padding: 9px 12px; border: 1px dashed var(--border); border-radius: 10px; color: var(--accent); font: 600 13px Inter, sans-serif; }
-  details.reason-d > summary span { font-family: Inter, sans-serif !important; font-size: 13px !important; white-space: normal !important; }
-  details.reason-d.has > summary { border-style: solid; color: var(--text); }
-  details.reason-d[open] > summary { border-radius: 10px 10px 0 0; border-bottom: none; }
-  details.reason-d .reason { margin: 0; border-radius: 0 0 12px 12px; border-top: none; }
+  details.reason-d { border-top: none; margin: 8px 0 14px; border-radius: 14px; border: 1.5px solid rgba(47,210,122,.55); background: rgba(47,210,122,.08); overflow: hidden; }
+  details.reason-d > summary { justify-content: flex-start; align-items: center; gap: 8px; padding: 12px 14px; color: var(--accent); font: 700 14px Inter, sans-serif; }
+  details.reason-d > summary span { font-family: Inter, sans-serif !important; font-size: 14px !important; white-space: normal !important; }
+  details.reason-d > summary::before { content: "✍"; font-size: 16px; }
+  details.reason-d.has { border-color: var(--accent); }
+  details.reason-d.has > summary { color: var(--text); }
+  details.reason-d .reason { margin: 0; border: none; border-radius: 0; background: none; padding: 0 14px 12px; }
+  details.reason-d .reason > label { display: none; }
   details:first-of-type { border-top: none; }
   summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; font-size: 14px; }
   summary::-webkit-details-marker { display: none; }
@@ -489,7 +491,7 @@ function reasonLabel(key) {
   const has = !!$("rs-" + key).value.trim();
   const label = REASONS.find((r) => r.key === key).label;
   $("rd-" + key).classList.toggle("has", has);
-  $("rl-" + key).textContent = has ? `✓ Your reason for the ${label}` : `+ Why this ${label}? Add your reasoning`;
+  $("rl-" + key).textContent = has ? `Your reason for the ${label} ✓` : `Why did you pick this ${label}? Write your reason (it counts towards your AI mark)`;
 }
 const byKey = (k) => SLIDERS.find((s) => s.key === k);
 
@@ -544,7 +546,7 @@ function buildSliders() {
   SGROUPS = [];
   SLIDERS.forEach((s) => (s.group ? SGROUPS.push({ name: s.group, items: [] }) : SGROUPS.at(-1).items.push(s)));
   const item = (s) => s.reason
-    ? `<details class="reason-d" id="rd-${s.reason}"><summary><span id="rl-${s.reason}"></span></summary><div class="reason"><label for="rs-${s.reason}">Why this ${REASONS.find((r) => r.key === s.reason).label}?</label>
+    ? `<details class="reason-d" id="rd-${s.reason}" open><summary><span id="rl-${s.reason}"></span></summary><div class="reason"><label for="rs-${s.reason}">Why this ${REASONS.find((r) => r.key === s.reason).label}?</label>
       <textarea id="rs-${s.reason}" data-reason="${s.reason}" rows="2" maxlength="${REASON_MAX}" placeholder="${REASON_HINT[s.reason].replace(/"/g, "&quot;")}"></textarea>
       <div class="reason-foot"><button type="button" data-ask="${s.reason}"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z"/></svg>Research with AI</button><span id="rc-${s.reason}">0/${REASON_MAX}</span></div></div></details>`
     : `<div class="slider" id="row-${s.key}">
@@ -758,7 +760,7 @@ window.dcfChatContext = () => {
 if (!ticker) fail("No company selected.");
 else load().catch((e) => { console.error(e); fail("Something went wrong loading this company."); });
 </script>
-<script type="module" src="/js/flow.js?v=5"></script>
+<script type="module" src="/js/flow.js?v=6"></script>
 <script type="module" src="/js/chat.js?v=2" data-bottom="84"></script>
 </body>
 </html>

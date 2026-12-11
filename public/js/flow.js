@@ -1,7 +1,7 @@
 // Step-by-step path through a valuation: Base → Sandbox → Macro → Analysis → Save.
 // Adds a step bar under the page header and a "Next" button at the bottom of the page.
 // Each step unlocks only when the one before it is finished (see isDone). Finished steps can be revisited.
-//   <script type="module" src="/js/flow.js?v=5"></script>
+//   <script type="module" src="/js/flow.js?v=6"></script>
 
 const STEPS = [
   { key: "base", label: "Base", url: (t) => `/company?t=${t}#base` },
@@ -10,13 +10,13 @@ const STEPS = [
   { key: "analysis", label: "Analysis", url: (t) => `/analysis?t=${t}` },
   { key: "save", label: "Save", url: (t) => `/save?t=${t}` },
 ];
-// One line under the step bar telling the user what to do on this step.
+// A short, plain-English "what to do" box under the step bar, written for someone new to finance.
 const DO_TEXT = {
-  base: "This is the analyst's valuation. Read the result, then build your own.",
-  sandbox: "Move the sliders to build your own forecast, and say why.",
-  macro: "Tap a world event to read the news, then pick one to use.",
-  analysis: "See how all 7 companies compare.",
-  save: "Get your AI score, then save your valuation.",
+  base: (n) => ({ title: "Start here: see what the company is worth", text: `An analyst has worked out what one ${n} share is really worth, by estimating how much cash the company will make in the future. Compare that with the price people pay for the share today, then press Next to make your own version.` }),
+  sandbox: (n) => ({ title: "Now it's your turn: make your own guesses", text: `Each slider is a guess about ${n}'s future, like how fast its sales will grow. Move any you disagree with and your share value updates instantly. Then write why in the green box, so the AI can mark your thinking later.` }),
+  macro: (n) => ({ title: "What if something big happens in the world?", text: `See how events like a recession or an interest rate rise would change ${n}'s value. Tap an event to read the (made-up) news story, then press "Use this event" on the one you think is most likely.` }),
+  analysis: () => ({ title: "Compare all the companies", text: "See which of the 7 companies look cheap or expensive compared with their share price today, and how each one handles world events." }),
+  save: () => ({ title: "Get marked and save your work", text: "Press the button to get an AI mark out of 100 for your guesses and reasons, with tips on how to improve. Then save your valuation so you can come back to it." }),
 };
 const NEXT_TEXT = {
   base: "Next: change the assumptions",
@@ -82,10 +82,14 @@ const css = `
 .flow-next { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 52px; margin: 6px 0 16px; border-radius: 14px;
   background: #2fd27a; color: #04140b; font: 700 15px Inter, system-ui, sans-serif; text-decoration: none; }
 .flow-next:hover { filter: brightness(1.05); }
-.flow-hint { display: flex; gap: 8px; align-items: flex-start; margin: -6px 0 14px; padding: 10px 12px; border-radius: 12px; background: rgba(47,210,122,.08); border: 1px solid rgba(47,210,122,.22); color: #cfd5dd; font: 500 13px/1.45 Inter, system-ui, sans-serif; }
-.flow-hint b { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #2fd27a; color: #04140b; font-size: 11px; font-weight: 800; }
-html[data-theme="light"] .flow-hint { color: #2b3138; background: rgba(18,163,90,.08); border-color: rgba(18,163,90,.25); }
-html[data-theme="light"] .flow-hint b { background: #12a35a; color: #fff; }
+.flow-hint { display: grid; grid-template-columns: 30px 1fr; gap: 4px 12px; margin: -4px 0 16px; padding: 14px 15px; border-radius: 16px; background: rgba(47,210,122,.10); border: 1.5px solid rgba(47,210,122,.45); color: #d7dde5; font: 400 14px/1.55 Inter, system-ui, sans-serif; }
+.flow-hint > b { grid-row: span 2; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #2fd27a; color: #04140b; font-size: 14px; font-weight: 800; }
+.flow-hint strong { display: block; color: #f2f4f7; font-size: 15px; font-weight: 700; line-height: 1.35; }
+.flow-hint small { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #2fd27a; margin-bottom: 2px; }
+html[data-theme="light"] .flow-hint { color: #2b3138; background: rgba(18,163,90,.08); border-color: rgba(18,163,90,.4); }
+html[data-theme="light"] .flow-hint strong { color: #11151a; }
+html[data-theme="light"] .flow-hint small { color: #12a35a; }
+html[data-theme="light"] .flow-hint > b { background: #12a35a; color: #fff; }
 .flow span.lock { display: flex; flex-direction: column; align-items: center; gap: 5px; color: #59606b; font: 600 11px Inter, system-ui, sans-serif; cursor: not-allowed; }
 .flow span.lock i { width: 100%; height: 4px; border-radius: 2px; background: #1c2027; }
 .flow span.lock b { font-weight: 600; display: inline-flex; align-items: center; gap: 3px; }
@@ -97,10 +101,14 @@ html[data-theme="light"] .flow-hint b { background: #12a35a; color: #fff; }
 .flow-gate a { display: inline-flex; padding: 12px 18px; border-radius: 12px; background: #2fd27a; color: #04140b; font-weight: 700; text-decoration: none; }
 html[data-theme="light"] .flow-gate { background: rgba(246,247,249,.96); }
 html[data-theme="light"] .flow-gate div { color: #111; }
-html[data-theme="light"] .flow-hint { display: flex; gap: 8px; align-items: flex-start; margin: -6px 0 14px; padding: 10px 12px; border-radius: 12px; background: rgba(47,210,122,.08); border: 1px solid rgba(47,210,122,.22); color: #cfd5dd; font: 500 13px/1.45 Inter, system-ui, sans-serif; }
-.flow-hint b { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #2fd27a; color: #04140b; font-size: 11px; font-weight: 800; }
-html[data-theme="light"] .flow-hint { color: #2b3138; background: rgba(18,163,90,.08); border-color: rgba(18,163,90,.25); }
-html[data-theme="light"] .flow-hint b { background: #12a35a; color: #fff; }
+html[data-theme="light"] .flow-hint { display: grid; grid-template-columns: 30px 1fr; gap: 4px 12px; margin: -4px 0 16px; padding: 14px 15px; border-radius: 16px; background: rgba(47,210,122,.10); border: 1.5px solid rgba(47,210,122,.45); color: #d7dde5; font: 400 14px/1.55 Inter, system-ui, sans-serif; }
+.flow-hint > b { grid-row: span 2; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #2fd27a; color: #04140b; font-size: 14px; font-weight: 800; }
+.flow-hint strong { display: block; color: #f2f4f7; font-size: 15px; font-weight: 700; line-height: 1.35; }
+.flow-hint small { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #2fd27a; margin-bottom: 2px; }
+html[data-theme="light"] .flow-hint { color: #2b3138; background: rgba(18,163,90,.08); border-color: rgba(18,163,90,.4); }
+html[data-theme="light"] .flow-hint strong { color: #11151a; }
+html[data-theme="light"] .flow-hint small { color: #12a35a; }
+html[data-theme="light"] .flow-hint > b { background: #12a35a; color: #fff; }
 .flow span.lock { color: #a3a9b3; }
 html[data-theme="light"] .flow span.lock i, html[data-theme="light"] .flow-next.wait { background: #e6e8ec; color: #5f6773; }
 `;
@@ -132,7 +140,8 @@ function render() {
 
   let hint = document.querySelector(".flow-hint");
   if (!hint) { hint = document.createElement("p"); hint.className = "flow-hint"; bar.after(hint); }
-  hint.innerHTML = `<b>${idx + 1}</b><span>${DO_TEXT[cur]}</span>`;
+  const h = DO_TEXT[cur](NAME[t] || t);
+  hint.innerHTML = `<b>${idx + 1}</b><div><small>What to do</small><strong>${h.title}</strong></div><span>${h.text}</span>`;
 
   // Landed on a step that isn't unlocked yet (e.g. from a link): cover the page and point back.
   let gate = document.querySelector(".flow-gate");
