@@ -3,6 +3,9 @@
 // this function adds the instructions, calls OpenRouter and streams the answer back as plain text.
 // The OpenRouter key lives only here, as the Cloudflare secret OPENROUTER_API_KEY.
 
+import { sameSite } from "../../lib/auth.js";
+import { dailyLimit } from "../../lib/limit.js";
+
 const MODEL = "anthropic/claude-haiku-5.5";
 const MAX_MESSAGES = 12;          // only the latest messages are sent to the model
 const MAX_MESSAGE_CHARS = 2000;
@@ -43,21 +46,12 @@ function rateLimited(ip) {
   return list.length > RATE_LIMIT;
 }
 
-function allowedOrigin(origin) {
-  if (!origin) return false;
-  try {
-    const h = new URL(origin).hostname;
-    return h === "northstarfinance.uk" || h === "www.northstarfinance.uk" || h === "dcf.shreyas.uk" || h === "dcf-valuation.pages.dev" || h.endsWith(".dcf-valuation.pages.dev")
-      || h === "localhost" || h === "127.0.0.1";
-  } catch { return false; }
-}
-
 const json = (status, obj) => new Response(JSON.stringify(obj), {
   status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
 });
 
 export async function onRequestPost({ request, env }) {
-  if (!allowedOrigin(request.headers.get("Origin"))) return json(403, { error: "forbidden" });
+  if (!sameSite(request)) return json(403, { error: "forbidden" });
   if (!env.OPENROUTER_API_KEY) return json(503, { error: "The AI helper isn't set up yet." });
 
   const ip = request.headers.get("CF-Connecting-IP") || "local";
@@ -76,6 +70,9 @@ export async function onRequestPost({ request, env }) {
   while (clean.length && clean[0].role !== "user") clean.shift();
   if (!clean.length || clean.at(-1).role !== "user") return json(400, { error: "Ask a question first." });
   if (msgs.at(-1)?.content?.length > MAX_MESSAGE_CHARS) return json(413, { error: `Keep questions under ${MAX_MESSAGE_CHARS} characters.` });
+
+  const over = await dailyLimit(env, request, "chat");
+  if (over) return json(429, { error: over });
 
   const context = typeof body.context === "string" ? body.context.slice(0, MAX_CONTEXT_CHARS) : "";
   const system = SYSTEM + (context

@@ -2,6 +2,7 @@
 // Body: { company, ticker, history: string, items: [{ metric, base, yours, reason }], values: string }
 // Returns: { score, verdict, metrics: [{ metric, score, comment }], tip }
 import { json, sameSite } from "../../lib/auth.js";
+import { dailyLimit } from "../../lib/limit.js";
 
 const MODEL = "anthropic/claude-haiku-5.5";
 const LIMIT = 10; // scores per IP per hour (per Cloudflare isolate)
@@ -42,6 +43,9 @@ export async function onRequestPost({ request, env }) {
     metric: str(x?.metric, 40), base: str(x?.base, 80), yours: str(x?.yours, 80), reason: str(x?.reason, 700),
   })).filter((x) => x.metric);
   if (!items.length) return json(400, { error: "Nothing to score." });
+
+  const over = await dailyLimit(env, request, "score");
+  if (over) return json(429, { error: over });
 
   const prompt = [
     `Company: ${str(body.company, 60)} (${str(body.ticker, 10)})`,
