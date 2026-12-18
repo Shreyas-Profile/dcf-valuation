@@ -35,6 +35,8 @@
   .goals li { position: relative; padding-left: 30px; }
   .goals li::before { counter-increment: g; content: counter(g); position: absolute; left: 0; top: 1px; width: 20px; height: 20px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 800; display: grid; place-items: center; }
   .cta { display: block; text-align: center; margin-top: 18px; padding: 14px; border-radius: 14px; background: var(--accent); color: #03150b; font-weight: 800; text-decoration: none; }
+  .views { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12.5px; font-weight: 600; margin: 4px 0 2px; }
+  .views[hidden] { display: none; }
   .note { color: var(--muted); font-size: 12.5px; text-align: center; margin-top: 14px; }
 </style>
 <link rel="stylesheet" href="/css/theme.css?v=2">
@@ -45,6 +47,7 @@
   <p class="kicker">Our vision</p>
   <h1>Anyone should be able to work out what a company is really worth.</h1>
   <p class="lede">NorthStar Finance is a free learning app made by two students, Shreyas Pavuluri and Arush Pinisetti. We built the tool we wished we'd had when we first got curious about how investors value companies.</p>
+  <p class="views" id="views" hidden><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="views-n"></span></p>
 
   <div class="sec">
     <span class="n">01</span>
@@ -65,7 +68,8 @@
     <ul>
       <li><b>Learn by doing, not memorising.</b> You see cause and effect straight away, instead of reading formulas off a page.</li>
       <li><b>Build real judgement.</b> The AI mark rewards good reasons, not just "right" numbers, because in valuation there's rarely one right answer.</li>
-      <li><b>Stand out.</b> Being able to explain a valuation is a strong thing to talk about in a university application, interview or competition.</li>
+      <li><b>Prepare for interviews.</b> Spring weeks, insight days and finance internships often ask you to talk through a company you follow. NorthStar lets you practise valuing real businesses and explaining your reasoning, so you can answer with confidence.</li>
+      <li><b>Stand out.</b> A valuation you built and can defend is a strong thing to mention in a university application or competition.</li>
       <li><b>No cost, no barriers.</b> It's free, works on your phone, and you don't need to sign up to start.</li>
     </ul>
   </div>
@@ -75,7 +79,7 @@
     <h2>Who it's for</h2>
     <div class="who">
       <div><b>Students aged 14 to 18</b><span>Curious about business, economics or investing, including those whose school doesn't teach them.</span></div>
-      <div><b>Future finance and economics applicants</b><span>Anyone preparing for university, internships or insight days who wants something real to show.</span></div>
+      <div><b>Future finance and economics applicants</b><span>Anyone preparing for university, spring weeks, insight days or internships who wants to practise and have something real to talk about.</span></div>
       <div><b>Complete beginners</b><span>Anyone who has heard of the stock market and wants to understand what sits behind a share price.</span></div>
       <div><b>Teachers and clubs</b><span>Business, economics and investment societies looking for a free, hands-on activity.</span></div>
     </div>
@@ -103,5 +107,18 @@
   <a class="cta" href="/dcf">Try your first valuation</a>
   <p class="note">NorthStar Finance is a learning tool, not financial advice.</p>
 </div>
+<script>
+(function () {
+  var counted = false;
+  try { counted = sessionStorage.getItem("nsf-view-vision") === "1"; sessionStorage.setItem("nsf-view-vision", "1"); } catch (e) {}
+  var req = counted ? fetch("/api/views?page=vision")
+    : fetch("/api/views", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ page: "vision" }) });
+  req.then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    if (!d || typeof d.views !== "number") return;
+    document.getElementById("views-n").textContent = d.views.toLocaleString("en-GB") + (d.views === 1 ? " view" : " views");
+    document.getElementById("views").hidden = false;
+  }).catch(function () {});
+})();
+</script>
 </body>
 </html>
