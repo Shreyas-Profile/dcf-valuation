@@ -104,6 +104,14 @@
   .top-r { display: flex; align-items: center; gap: 8px; }
   .vis-link { white-space: nowrap; padding: 7px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); font-size: 13px; font-weight: 600; text-decoration: none; }
   .vis-link:hover { border-color: var(--accent); color: var(--accent); }
+  .acct > * { white-space: nowrap; }
+  @media (max-width: 420px) {
+    .top { gap: 8px; }
+    .brand { gap: 8px; font-size: 15.5px; }
+    .brand img { width: 30px; height: 30px; }
+    .top-r, .acct { gap: 6px; }
+    .vis-link { padding: 6px 10px; font-size: 12.5px; }
+  }
   footer { color: var(--muted); font-size: 12px; text-align: center; line-height: 1.6; padding: 20px 8px 10px; }
   footer a { color: var(--muted); }
 </style>
