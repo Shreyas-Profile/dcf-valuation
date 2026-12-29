@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="/css/app.css?v=2">
 <style>
   .app { max-width: 620px; padding-bottom: 50px; }
-  h1 { white-space: normal; }
+  h1 { white-space: normal; outline: none; }
   .lede { font-size: 15px; line-height: 1.55; margin: 2px 0 16px; color: var(--muted); }
   .card h2 { margin-bottom: 10px; }
   .topics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -65,7 +65,7 @@
   .rep-brand { border-radius: 14px; margin-bottom: 12px; }
   .who { padding: 9px 18px; background: #0e141c; font-size: 12.5px; color: #9aa8b8; border-bottom: 1px solid #1d2835; }
   .who b { color: #f2f4f7; font-weight: 600; margin-right: 4px; }
-  .scene { display: block; width: 100%; height: 150px; }
+  .scene { display: block; width: 100%; height: 150px; overflow: visible; }
   .scene .head { transform-origin: 160px 88px; animation: nod 5s ease-in-out infinite; }
   .stage.busy .pen { animation: write .5s ease-in-out infinite alternate; }
   @keyframes nod { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(1.5px); } }
@@ -157,12 +157,12 @@
     <div class="prog"><i id="r-prog"></i></div>
     <div class="stage" id="stage">
       <div class="brand" id="r-firm"></div>
-      <svg class="scene" viewBox="0 0 320 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <svg class="scene" viewBox="0 0 320 150" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
         <rect x="222" y="16" width="70" height="62" rx="4" fill="#243447"/><path d="M257 16v62M222 47h70" stroke="#1b2633" stroke-width="3"/>
         <path d="M232 78v-18h9v18M245 78V52h8v26M262 78V58h8v20M274 78V44h9v34" fill="#31485f"/>
         <rect x="30" y="18" width="56" height="56" rx="6" fill="#131b25"/><g id="r-wall" transform="translate(39 27) scale(1.18)" fill="var(--firm)"></g>
         <g class="head"><path d="M112 150c0-31 20-43 48-43s48 12 48 43z" fill="#2c3b4d"/><path d="m147 108 13 18 13-18-6-5h-14z" fill="#e9edf2"/><path d="m160 117 5 6-3 27h-4l-3-27z" fill="var(--firm)"/><path d="M152 94h16v12c0 5-16 5-16 0z" fill="#c99a7c"/><ellipse cx="160" cy="77" rx="19" ry="23" fill="#d9ab8c"/><path d="M140 76c-2-21 7-30 21-30 13 0 21 10 19 29-3-9-6-13-11-15-9 3-19 2-24 1-3 4-4 9-5 15z" fill="#2a2320"/></g>
-        <rect x="0" y="134" width="320" height="16" fill="#3a2d25"/><rect x="0" y="134" width="320" height="2" fill="#54433a"/>
+        <rect x="-300" y="134" width="920" height="16" fill="#3a2d25"/><rect x="-300" y="134" width="920" height="2" fill="#54433a"/>
         <path d="M184 137l34-6 8 7-36 5z" fill="#e9edf2"/><g class="pen"><path d="m203 134 13-13" stroke="var(--firm)" stroke-width="3" stroke-linecap="round"/></g>
       </svg>
       <div class="who" id="r-who"></div>
