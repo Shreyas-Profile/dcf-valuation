@@ -21,6 +21,7 @@ const MAX_ANSWER = 1500;
 const COUNTS = { 5: [1, 3], 10: [1, 4, 7] };  // number of questions → which ones (from 0) can get a follow-up
 const KEEP_MS = 24 * 3600_000;
 const FALLBACK_COST_USD = 0.01;   // counted when OpenRouter doesn't tell us the cost of a call
+const OPENER = "fit2"; // "Tell me about yourself."
 const BY_ID = Object.fromEntries(BANK.map((x) => [x.id, x]));
 
 const str = (v, n) => (typeof v === "string" ? v.trim().slice(0, n) : "");
@@ -108,11 +109,12 @@ function shuffle(list) {
   return a;
 }
 
-// Takes turns between the chosen topics, picking questions closest to the chosen level first.
+// Every interview opens with "Tell me about yourself", like a real one. Then it
+// takes turns between the chosen topics, picking questions closest to the chosen level first.
 export function pickQuestions(topics, level, count) {
-  const piles = shuffle(topics).map((t) => shuffle(BANK.filter((x) => x.topic === t))
+  const piles = shuffle(topics).map((t) => shuffle(BANK.filter((x) => x.topic === t && x.id !== OPENER))
     .sort((a, b) => Math.abs(a.level - level) - Math.abs(b.level - level)));
-  const out = [];
+  const out = [OPENER];
   while (out.length < count && piles.some((p) => p.length)) {
     for (const p of piles) if (p.length && out.length < count) out.push(p.shift().id);
   }
