@@ -2,13 +2,36 @@
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-const TOPICS = [["accounting", "Accounting"], ["valuation", "Valuation & DCF"], ["ev", "Enterprise vs equity value"], ["ma", "Mergers & acquisitions"], ["lbo", "LBOs"], ["fit", "Why banking & fit"]];
+const TOPICS = [["accounting", "Accounting"], ["valuation", "Valuation & DCF"], ["ev", "Enterprise vs equity value"], ["ma", "Mergers & acquisitions"], ["lbo", "LBOs"], ["markets", "Markets & economy"], ["capital", "Raising money & IPOs"], ["maths", "Mental maths & puzzles"], ["fit", "Why banking & fit"]];
 const LEVELS = [[1, "Spring week"], [2, "Internship"], [3, "Full-time"]];
 const COUNTS = [[5, "5 questions"], [10, "10 questions"]];
+const STYLES = [["friendly", "Friendly"], ["realistic", "Realistic"], ["tough", "Tough"]];
+const LIMITS = [[0, "No limit"], [180, "3 minutes"], [90, "90 seconds"]];
+// Made-up firms (the server has the same names in lib/interview-bank.js). c = brand colour, on the dark room.
+const FIRMS = {
+  tarnbrook: { name: "Tarnbrook Global", kind: "Large global bank", about: "Big cross-border deals, offices in 30 countries and a structured training programme.", who: "Alex Morgan", role: "Vice President", c: "#5b9dff",
+    mark: '<path d="M4 9h24v4.5H18.4V28h-4.8V13.5H4z"/><path d="M4 4h24v2.6H4z" opacity=".55"/>' },
+  larkholm: { name: "Larkholm Partners", kind: "Advisory boutique", about: "Only advises on mergers and acquisitions. Small teams, and juniors meet clients early.", who: "Sam Reid", role: "Director", c: "#e0b465",
+    mark: '<path d="M16 3 29 16 16 29 3 16zm0 5.2L8.200 16l7.800 7.800L23.800 16z" fill-rule="evenodd"/><path d="M14 11.500h3v6.500h4v2.700h-7z"/>' },
+  eskmoor: { name: "Eskmoor Capital", kind: "Private equity firm", about: "Buys mid-sized UK and European companies, helps them grow and sells them after about five years.", who: "Jo Bennett", role: "Principal", c: "#54cfa4",
+    mark: '<path d="M3 26 12.500 9l5 9 3-5L29 26z"/><circle cx="24" cy="7.500" r="3" opacity=".6"/>' },
+};
+const logo = (k) => `<svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor">${FIRMS[k].mark}</svg>`;
 const KEEP = "nsf-interview"; // this tab only, so a refresh doesn't lose the interview
 
-const pick = { level: 1, count: 5 };
-let live = null;   // { id, step, number, total, question, isFollowUp, topic, answers: [] }
+const SETUP = "nsf-interview-setup"; // the choices from last time
+const SEEN = "nsf-interview-seen";   // questions this person has had lately, so the next interview is different
+
+const read = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } };
+const pick = { level: 1, count: 5, firm: "tarnbrook", style: "realistic", limit: 0, topics: ["accounting", "valuation", "fit"] };
+{
+  const old = read(SETUP) || {};
+  for (const [key, list] of [["level", LEVELS], ["count", COUNTS], ["style", STYLES], ["limit", LIMITS]]) if (list.some(([v]) => v === old[key])) pick[key] = old[key];
+  if (Object.hasOwn(FIRMS, old.firm ?? "")) pick.firm = old.firm;
+  if (Array.isArray(old.topics)) { const ok = TOPICS.map(([k]) => k).filter((k) => old.topics.includes(k)); if (ok.length) pick.topics = ok; }
+}
+let live = null;   // { id, step, qid, number, total, question, isFollowUp, topic, answers: [] }
 let busy = false, timer = 0, typing = 0;
 
 // ---------- Helpers ----------
@@ -31,47 +54,78 @@ async function api(body) {
 }
 
 // ---------- Lobby ----------
-$("topics").innerHTML = TOPICS.map(([k, name], i) => `<label class="topic"><input type="checkbox" value="${k}"${[0, 1, 5].includes(i) ? " checked" : ""}>${esc(name)}</label>`).join("");
+$("topics").innerHTML = TOPICS.map(([k, name]) => `<label class="topic"><input type="checkbox" value="${k}"${pick.topics.includes(k) ? " checked" : ""}>${esc(name)}</label>`).join("");
+$("firms").innerHTML = Object.entries(FIRMS).map(([k, f]) => `<label class="firm" style="--firm:${f.c}"><input type="radio" name="firm" value="${k}"${pick.firm === k ? " checked" : ""}><i>${logo(k)}</i><span><b>${esc(f.name)}</b><small>${esc(f.kind)}</small>${esc(f.about)}</span></label>`).join("");
+$("firms").addEventListener("change", (e) => { pick.firm = e.target.value; write(SETUP, pick); });
+const chosen = () => [...$("topics").querySelectorAll("input:checked")].map((x) => x.value);
+function topicNote() {
+  const n = chosen().length;
+  $("t-all").textContent = n === TOPICS.length ? "Clear all" : "Select all";
+  say("t-note", n > pick.count ? `You've picked ${n} types, so ${pick.count} questions won't cover them all.` : "");
+}
+$("topics").addEventListener("change", () => { pick.topics = chosen(); write(SETUP, pick); say("lobby-msg", ""); topicNote(); });
+$("t-all").addEventListener("click", () => {
+  const on = chosen().length < TOPICS.length;
+  for (const x of $("topics").querySelectorAll("input")) x.checked = on;
+  pick.topics = chosen(); write(SETUP, pick); topicNote();
+});
 function seg(id, options, key) {
   const draw = () => { $(id).innerHTML = options.map(([v, name]) => `<button type="button" data-v="${v}" class="${pick[key] === v ? "on" : ""}" aria-pressed="${pick[key] === v}">${name}</button>`).join(""); };
   $(id).addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!b) return;
-    pick[key] = Number(b.dataset.v);
-    draw();
+    pick[key] = options[[...$(id).children].indexOf(b)][0];
+    write(SETUP, pick);
+    draw(); topicNote();
     $(id).querySelector(".on").focus();
   });
   draw();
 }
 seg("level", LEVELS, "level");
 seg("count", COUNTS, "count");
+seg("style", STYLES, "style");
+seg("limit", LIMITS, "limit");
+topicNote();
 
 async function status() {
   try {
     const s = await api();
     say("lobby-msg", s.closed);
     $("go").disabled = !!s.closed;
-    const more = s.signedIn || s.signedInPerDay <= s.perDay ? "" : ` <a href="/signin">Sign in</a> to get ${s.signedInPerDay} a day.`;
-    $("left").innerHTML = s.closed ? (more ? more : "") : `${s.left} mock interview${s.left === 1 ? "" : "s"} left today.${more}`;
+    const guest = !s.signedIn && s.signedInPerDay > s.perDay;
+    const more = guest ? ` <a href="/signin">Sign in</a> to get ${s.signedInPerDay} a day.` : "";
+    $("left").innerHTML = s.closed ? (guest && s.left === 0 ? `<a href="/signin">Sign in</a>` : "") : `${s.left} mock interview${s.left === 1 ? "" : "s"} left today.${more}`;
   } catch (e) { say("lobby-msg", e.message); }
 }
 
 $("setup").addEventListener("submit", async (e) => {
   e.preventDefault();
   if (busy) return;
-  const topics = [...$("topics").querySelectorAll("input:checked")].map((x) => x.value);
+  const topics = chosen();
   if (!topics.length) return say("lobby-msg", "Pick at least one type of question.");
   busy = true; say("lobby-msg", ""); $("go").disabled = true; $("go").textContent = "Opening the door…";
   try {
-    live = { ...(await api({ action: "start", topics, level: pick.level, count: pick.count })), answers: [] };
+    live = { ...(await api({ action: "start", topics, level: pick.level, count: pick.count, firm: pick.firm, style: pick.style, seen: read(SEEN) || [] })), firm: pick.firm, limit: pick.limit, answers: [] };
     save();
     enter();
-  } catch (err) { say("lobby-msg", err.message); }
+  } catch (err) { live = null; say("lobby-msg", err.message); }
   busy = false; $("go").disabled = false; $("go").textContent = "Enter the interview room";
+  if (!live) status();
 });
 
 // ---------- Room ----------
+function brand() {
+  const k = Object.hasOwn(FIRMS, live.firm ?? "") ? live.firm : "tarnbrook";
+  const f = FIRMS[k];
+  document.querySelector(".app").style.setProperty("--firm", f.c);
+  $("r-firm").innerHTML = `${logo(k)}<b>${esc(f.name)}</b><span>First-round interview</span>`;
+  $("r-wall").innerHTML = f.mark;
+  $("r-who").innerHTML = `<b>${esc(f.who)}</b> ${esc(f.role)} · AI interviewer`;
+  $("rep-firm").innerHTML = `${logo(k)}<b>${esc(f.name)}</b><span>Interview feedback</span>`;
+}
+
 function enter() {
+  brand();
   show("room");
   ask();
 }
@@ -80,6 +134,7 @@ function ask() {
   $("r-n").textContent = `Question ${live.number} of ${live.total}`;
   $("r-prog").style.width = `${((live.number - 1) / live.total) * 100}%`;
   $("r-kind").textContent = live.isFollowUp ? "Follow-up question" : live.topic;
+  if (live.qid) write(SEEN, [...(read(SEEN) || []).filter((x) => x !== live.qid), live.qid].slice(-45));
   $("a").value = live.draft || "";
   count();
   say("room-msg", "");
@@ -94,10 +149,22 @@ function ask() {
     el.setAttribute("aria-label", full);
     typing = setInterval(() => { i += 2; el.textContent = full.slice(0, i); if (i >= full.length) { clearInterval(typing); el.removeAttribute("aria-label"); } }, 24);
   }
-  const from = Date.now();
+  // The start time is saved, so refreshing the page doesn't give extra time
+  if (live.askedStep !== live.step) { live.askedStep = live.step; live.askedAt = Date.now(); save(); }
   clearInterval(timer);
-  const tick = () => { const s = Math.floor((Date.now() - from) / 1000); $("r-time").textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
-  tick(); timer = setInterval(tick, 1000);
+  $("r-time").classList.remove("low");
+  const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  const tick = () => {
+    const s = Math.max(0, Math.floor((Date.now() - live.askedAt) / 1000));
+    if (!live.limit) { $("r-time").textContent = mmss(s); return; }
+    const left = Math.max(0, live.limit - s);
+    $("r-time").textContent = `${mmss(left)} left`;
+    $("r-time").classList.toggle("low", left <= 15);
+    if (left > 0 || busy) return;
+    clearInterval(timer);
+    give($("a").value.trim()); // time's up: hand in whatever is written
+  };
+  timer = setInterval(tick, 1000); tick();
   if (matchMedia("(hover: hover)").matches) $("a").focus({ preventScroll: true });
   window.scrollTo(0, 0);
 }
@@ -105,7 +172,7 @@ function ask() {
 function count() {
   const n = $("a").value.length;
   $("r-len").textContent = `${n} / 1500`;
-  $("send").disabled = busy || $("a").value.trim().length < 8;
+  $("send").disabled = busy || !$("a").value.trim();
 }
 $("a").addEventListener("input", () => { count(); live.draft = $("a").value; save(); });
 
@@ -133,7 +200,7 @@ async function give(text) {
     say("room-msg", e.message);
   }
 }
-$("ans").addEventListener("submit", (e) => { e.preventDefault(); const t = $("a").value.trim(); if (t.length >= 8) give(t); });
+$("ans").addEventListener("submit", (e) => { e.preventDefault(); const t = $("a").value.trim(); if (t) give(t); });
 $("skip").addEventListener("click", () => give(""));
 $("leave").addEventListener("click", () => {
   if (!confirm("Leave this interview? You won't get a score.")) return;
@@ -144,13 +211,14 @@ $("leave").addEventListener("click", () => {
 // ---------- Report ----------
 function finish(r) {
   clearInterval(timer); clearInterval(typing); setBusy(false);
-  live = { report: r, answers: live.answers };
+  live = { report: r, answers: live.answers, firm: live.firm };
   save();
   drawReport();
 }
 
 function drawReport() {
   const r = live.report;
+  brand();
   const C = 2 * Math.PI * 52;
   $("rep-total").innerHTML = `<div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--border)" stroke-width="9"/><circle cx="60" cy="60" r="52" fill="none" stroke="${colour(r.score)}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(C * r.score) / 100} ${C}"/></svg><div><b>${r.score}</b><small>out of 100</small></div></div>
     <div><p>${esc(r.verdict)}</p><span>${esc(r.level)} level</span></div>`;

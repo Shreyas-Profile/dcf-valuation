@@ -1,13 +1,13 @@
 // Mock interview room. The AI only asks questions and marks answers: there is no chat.
 // GET  /api/interview                                  → { left, signedIn, perDay }
-// POST /api/interview { action: "start", topics, level, count } → { id, total, step, question }
+// POST /api/interview { action: "start", topics, level, count, firm, style, seen } → { id, total, step, question }
 // POST /api/interview { action: "answer", id, step, answer }    → { step, question } or { done: true, report }
 //
 // The server keeps each interview (question ids and marks) in D1 for a day, so the marking points never
 // reach the browser before the end and nobody can skip the limits. Answers themselves are not stored.
 import { json, sameSite, db, randomId, currentUser, isAdmin } from "../../lib/auth.js";
 import { network, scramble } from "../../lib/limit.js";
-import { BANK, TOPICS, LEVELS } from "../../lib/interview-bank.js";
+import { BANK, TOPICS, LEVELS, FIRMS, STYLES } from "../../lib/interview-bank.js";
 
 // ---------- Limits: change these numbers to allow more or fewer interviews ----------
 const PER_DAY_GUEST = 1;          // interviews a day without signing in
@@ -18,12 +18,18 @@ const MONTHLY_BUDGET_USD = 5;     // hard stop: no more AI interviews this month
 
 const MODEL = "anthropic/claude-haiku-5.5";
 const MAX_ANSWER = 1500;
-const COUNTS = { 5: [1, 3], 10: [1, 4, 7] };  // number of questions → which ones (from 0) can get a follow-up
+// Number of questions → which ones (from 0) can get a follow-up, for each interviewer style
+const COUNTS = {
+  5: { friendly: [3], realistic: [1, 3], tough: [1, 2, 3] },
+  10: { friendly: [4, 7], realistic: [1, 4, 7], tough: [1, 3, 5, 7] },
+};
 const KEEP_MS = 24 * 3600_000;
 const FALLBACK_COST_USD = 0.01;   // counted when OpenRouter doesn't tell us the cost of a call
 const OPENER = "fit2"; // "Tell me about yourself."
+const DEFAULT_FIRM = "tarnbrook", DEFAULT_STYLE = "realistic";
 const BY_ID = Object.fromEntries(BANK.map((x) => [x.id, x]));
 
+const fill = (text, firm) => text.replaceAll("{firm}", FIRMS[firm || DEFAULT_FIRM].name);
 const str = (v, n) => (typeof v === "string" ? v.trim().slice(0, n) : "");
 const today = () => new Date().toISOString().slice(0, 10);
 const spendKey = () => `interview-spend:${today().slice(0, 7)}`;
@@ -48,7 +54,7 @@ function tooManyStarts(ip) {
   list.push(now);
   if (starts.size > 5000) starts.clear();
   starts.set(ip, list);
-  return list.length > 20;
+  return list.length > 40;
 }
 
 // ---------- Limits ----------
@@ -109,12 +115,16 @@ function shuffle(list) {
   return a;
 }
 
-// Every interview opens with "Tell me about yourself", like a real one. Then it
-// takes turns between the chosen topics, picking questions closest to the chosen level first.
-export function pickQuestions(topics, level, count) {
-  const piles = shuffle(topics).map((t) => shuffle(BANK.filter((x) => x.topic === t && x.id !== OPENER))
-    .sort((a, b) => Math.abs(a.level - level) - Math.abs(b.level - level)));
-  const out = [OPENER];
+// Only ever asks about the chosen topics. If "Why banking & fit" is one of them, the interview opens with
+// "Tell me about yourself", like a real one. Then it takes turns between the topics, choosing questions close
+// to the chosen level that this person hasn't had recently (`seen`, a list their own browser keeps).
+export function pickQuestions(topics, level, count, seen = []) {
+  const had = new Set(seen);
+  const rank = (x) => Math.abs(x.level - level) + (had.has(x.id) ? 1.5 : 0);
+  const fit = topics.includes("fit");
+  const order = [...shuffle(topics.filter((t) => t !== "fit")), ...(fit ? ["fit"] : [])];
+  const piles = order.map((t) => shuffle(BANK.filter((x) => x.topic === t && x.id !== OPENER)).sort((a, b) => rank(a) - rank(b)));
+  const out = fit ? [OPENER] : [];
   while (out.length < count && piles.some((p) => p.length)) {
     for (const p of piles) if (p.length && out.length < count) out.push(p.shift().id);
   }
@@ -130,6 +140,9 @@ Marking, 0 to 100:
 - For technical questions, accuracy matters most. Give credit for correct ideas in the student's own words, and for correct points that aren't on the list. Wrong facts or numbers must lower the mark.
 - For "why banking", fit and opinion questions there is no single right answer: mark how specific, honest, structured and well evidenced it is.
 - You also get an example of a strong answer. An answer as good as the example scores about 92. Don't take marks off for things that neither the listed points nor the example include: suggest them as extra polish instead.
+- The student has not seen the example. Never mention it, or any "model answer", to them, never say their answer matches one, and never mark an answer down for being similar to it.
+- For mental maths questions with one right answer: right with a clear method scores 90 or more, right with no working scores 70 (never less, however short it is), and a wrong final answer at most 45 even if the method is good. For estimates, mark the method and whether the number is sensible, not whether it matches the example.
+- The interviewer style only changes how you word things. It never changes the score.
 - Expect less depth at spring week level and more at full-time level.
 - Judge the content. Ignore spelling and small typing mistakes.
 
@@ -140,9 +153,17 @@ Rules:
 
 const marksShape = `"score": <0-100 integer>, "good": "<what was good, at most 30 words, or an empty string if nothing was>", "improve": "<the most important thing missing or wrong and how to fix it, at most 45 words>"`;
 
-export function markPrompt(item, answer, level, wantsFollowUp) {
-  const parent = BY_ID[item.id];
-  const lines = [`Level: ${LEVELS[level]}`, `Topic: ${TOPICS[parent.topic]}`];
+const TONE = {
+  friendly: "Friendly: warm and encouraging. Follow-ups are gentle.",
+  realistic: "Realistic: polite and professional.",
+  tough: "Tough: brisk and demanding, never rude. Follow-ups challenge the weakest part of the answer.",
+};
+
+export function markPrompt(item, answer, level, wantsFollowUp, firm = DEFAULT_FIRM, style = DEFAULT_STYLE) {
+  const raw = BY_ID[item.id];
+  const parent = { ...raw, question: fill(raw.question, firm), points: raw.points.map((p) => fill(p, firm)), answer: fill(raw.answer, firm) };
+  const lines = [`Level: ${LEVELS[level]}`, `Topic: ${TOPICS[parent.topic]}`, `Interviewer style: ${TONE[style]}`,
+    `The interview is at ${FIRMS[firm].name}, a made-up firm: ${FIRMS[firm].about}.`];
   if (item.followUp) {
     lines.push(`Earlier question: ${parent.question}`, `Follow-up question to mark: ${item.followUp}`,
       `Background on the earlier question: ${parent.answer}`);
@@ -204,8 +225,8 @@ export function report(data) {
   return {
     score, verdict, topics, level: LEVELS[data.level],
     items: data.items.map((x) => ({
-      question: x.followUp || BY_ID[x.id].question, isFollowUp: !!x.followUp, topic: TOPICS[BY_ID[x.id].topic],
-      score: x.score, good: x.good, improve: x.improve, example: x.followUp ? x.example : BY_ID[x.id].answer,
+      question: x.followUp || fill(BY_ID[x.id].question, data.firm), isFollowUp: !!x.followUp, topic: TOPICS[BY_ID[x.id].topic],
+      score: x.score, good: x.good, improve: x.improve, example: x.followUp ? x.example : fill(BY_ID[x.id].answer, data.firm),
     })),
   };
 }
@@ -213,7 +234,7 @@ export function report(data) {
 const view = (data, step) => {
   const x = data.items[step];
   const main = data.items.slice(0, step + 1).filter((i) => !i.followUp).length;
-  return { step, number: main, total: data.count, question: x.followUp || BY_ID[x.id].question, isFollowUp: !!x.followUp, topic: TOPICS[BY_ID[x.id].topic] };
+  return { step, qid: x.id, number: main, total: data.count, question: x.followUp || fill(BY_ID[x.id].question, data.firm), isFollowUp: !!x.followUp, topic: TOPICS[BY_ID[x.id].topic] };
 };
 
 // ---------- Routes ----------
@@ -254,6 +275,9 @@ async function start(DB, env, request, body) {
   const topics = [...new Set((Array.isArray(body.topics) ? body.topics : []).filter((t) => typeof t === "string" && Object.hasOwn(TOPICS, t)))];
   const level = Number(body.level);
   const count = Number(body.count);
+  const firm = Object.hasOwn(FIRMS, body.firm ?? "") ? body.firm : DEFAULT_FIRM;
+  const style = Object.hasOwn(STYLES, body.style ?? "") ? body.style : DEFAULT_STYLE;
+  const seen = (Array.isArray(body.seen) ? body.seen : []).slice(0, 200).filter((x) => typeof x === "string");
   if (!topics.length) return json(400, { error: "Pick at least one type of question." });
   if (!Object.hasOwn(LEVELS, level) || !Object.hasOwn(COUNTS, count)) return json(400, { error: "Bad request." });
   if (tooManyStarts(request.headers.get("CF-Connecting-IP") || "local")) return json(429, { error: "You've started a lot of interviews. Try again in an hour." });
@@ -262,8 +286,8 @@ async function start(DB, env, request, body) {
   const over = blocked(me, await usage(DB, me));
   if (over) return json(429, { error: over });
 
-  const ids = pickQuestions(topics, level, count);
-  const data = { level, count, items: ids.map((id, i) => ({ id, canFollow: COUNTS[count].includes(i) })) };
+  const ids = pickQuestions(topics, level, count, seen);
+  const data = { level, count, firm, style, items: ids.map((id, i) => ({ id, canFollow: COUNTS[count][style].includes(i) })) };
   const id = randomId(16);
   const now = Date.now();
   await DB.batch([
@@ -285,10 +309,10 @@ async function answer(DB, env, request, body) {
 
   const item = data.items[step];
   const text = str(body.answer, MAX_ANSWER);
-  if (text.length < 8 || NO_ANSWER.test(text)) {
+  if (!text || NO_ANSWER.test(text)) {
     // No answer: 0 marks and no need to pay for the AI.
     item.score = 0; item.good = "";
-    item.improve = item.followUp ? "You didn't answer this one. In a real interview, talk through how you'd work it out." : `You didn't answer this one. A good answer covers: ${BY_ID[item.id].points.join("; ")}.`;
+    item.improve = item.followUp ? "You didn't answer this one. In a real interview, talk through how you'd work it out." : `You didn't answer this one. A good answer covers: ${fill(BY_ID[item.id].points.join("; "), data.firm)}.`;
     if (item.followUp) item.example = "";
   } else {
     if (!data.counted) {
@@ -306,7 +330,7 @@ async function answer(DB, env, request, body) {
     if (!call) return json(429, { error: "This interview has had too many tries. Start a new one." });
 
     const wantsFollowUp = !!item.canFollow && !item.followUp;
-    const ai = await askAI(env, markPrompt(item, text, data.level, wantsFollowUp));
+    const ai = await askAI(env, markPrompt(item, text, data.level, wantsFollowUp, data.firm, data.style));
     if (ai.usd > 0) {
       await DB.prepare("INSERT INTO stats (key, value) VALUES (?1, ?2) ON CONFLICT(key) DO UPDATE SET value = value + ?2").bind(spendKey(), Math.ceil(ai.usd * 1e6)).run();
     }
