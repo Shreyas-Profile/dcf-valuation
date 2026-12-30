@@ -32,6 +32,7 @@ const pick = { level: 1, count: 5, firm: "tarnbrook", style: "realistic", limit:
   if (Array.isArray(old.topics)) { const ok = TOPICS.map(([k]) => k).filter((k) => old.topics.includes(k)); if (ok.length) pick.topics = ok; }
 }
 let live = null;   // { id, step, qid, number, total, question, isFollowUp, topic, answers: [] }
+let signedIn = null; // null until we know
 let busy = false, timer = 0, typing = 0;
 
 // ---------- Helpers ----------
@@ -43,10 +44,10 @@ const say = (id, text) => { $(id).textContent = text || ""; $(id).hidden = !text
 const save = () => { try { live ? sessionStorage.setItem(KEEP, JSON.stringify(live)) : sessionStorage.removeItem(KEEP); } catch { /* private mode */ } };
 const colour = (n) => (n >= 70 ? "var(--accent)" : n >= 45 ? "#d98f1f" : "var(--down)");
 
-async function api(body) {
+async function api(body, path = "/api/interview", method = "POST") {
   let res;
   try {
-    res = await fetch("/api/interview", body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : undefined);
+    res = await fetch(path, body ? { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : undefined);
   } catch { throw new Error("You seem to be offline. Check your connection and try again."); }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw Object.assign(new Error(data.error || "Something went wrong. Try again."), { status: res.status });
@@ -90,6 +91,9 @@ topicNote();
 async function status() {
   try {
     const s = await api();
+    signedIn = s.signedIn;
+    drawSave();
+    if (signedIn) loadSaved();
     say("lobby-msg", s.closed);
     $("go").disabled = !!s.closed;
     const guest = !s.signedIn && s.signedInPerDay > s.perDay;
@@ -211,7 +215,7 @@ $("leave").addEventListener("click", () => {
 // ---------- Report ----------
 function finish(r) {
   clearInterval(timer); clearInterval(typing); setBusy(false);
-  live = { report: r, answers: live.answers, firm: live.firm };
+  live = { id: live.id, report: r, answers: live.answers, firm: live.firm };
   save();
   drawReport();
 }
@@ -219,6 +223,15 @@ function finish(r) {
 function drawReport() {
   const r = live.report;
   brand();
+  const d = r.decision;
+  $("rep-decision").hidden = !d;
+  if (d) {
+    $("rep-decision").style.setProperty("--d", d.offer ? "var(--accent)" : d.close ? "#d98f1f" : "var(--down)");
+    $("rep-decision").innerHTML = `<h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="${d.offer ? "m7.500 12.300 3 3 6-6.300" : d.close ? "M7.500 12h9" : "m8.500 8.500 7 7m0-7-7 7"}"/></svg>${esc(d.title)}</h2><p>${esc(d.text)}</p>
+      ${d.best || d.worst ? `<dl>${d.best ? `<dt>Helped you most</dt><dd>${esc(d.best)}</dd>` : ""}${d.worst ? `<dt>${d.offer ? "Weakest answer" : "Held you back most"}</dt><dd>${esc(d.worst)}</dd>` : ""}</dl>` : ""}
+      <p class="note">This is for practice. Real firms also look at your CV, other rounds and who else applied.</p>`;
+  }
+  drawSave();
   const C = 2 * Math.PI * 52;
   $("rep-total").innerHTML = `<div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--border)" stroke-width="9"/><circle cx="60" cy="60" r="52" fill="none" stroke="${colour(r.score)}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(C * r.score) / 100} ${C}"/></svg><div><b>${r.score}</b><small>out of 100</small></div></div>
     <div><p>${esc(r.verdict)}</p><span>${esc(r.level)} level</span></div>`;
@@ -235,6 +248,59 @@ function drawReport() {
   show("report");
   $("rep-h").focus({ preventScroll: true });
 }
+// ---------- Saved interviews (signed-in people only) ----------
+const day = (ms) => new Date(ms).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+
+function drawSave() {
+  const on = !!live?.report;
+  $("save").hidden = !on || !signedIn || !!live.savedAt || !live.id;
+  $("save-in").hidden = !on || signedIn !== false || !!live.savedAt || !live.id;
+  say("save-ok", on && live.savedAt ? `Saved to your account. Interview from ${day(live.savedAt)}.` : "");
+  if (on && live.saveNext && signedIn) { delete live.saveNext; save(); saveInterview(); } // they signed in to save it
+}
+
+async function saveInterview() {
+  const mine = live;
+  if (!mine?.report || mine.savedAt) return;
+  say("save-msg", ""); $("save").disabled = true; $("save").textContent = "Saving…";
+  try {
+    const s = await api({ id: mine.id, answers: mine.report.items.map((_, i) => mine.answers[i] || "") }, "/api/interviews");
+    mine.savedAt = s.createdAt;
+    if (live === mine) save();
+    loadSaved();
+  } catch (e) { if (live === mine) say("save-msg", e.message); }
+  $("save").disabled = false; $("save").textContent = "Save this interview";
+  drawSave();
+}
+$("save").addEventListener("click", saveInterview);
+$("save-in").addEventListener("click", () => { live.saveNext = true; save(); });
+
+async function loadSaved() {
+  let list;
+  try { list = (await api(null, "/api/interviews")).interviews; } catch { return; } // the rest of the page still works
+  $("saved").hidden = !list.length;
+  $("saved-n").textContent = list.length;
+  $("saved-list").innerHTML = list.map((x) => `<li><button type="button" class="open" data-open="${esc(x.id)}"><i class="pt" style="font-style:normal;--c:${colour(x.score)}">${x.score}</i><span><b>${esc(FIRMS[x.firm]?.name || "Mock interview")}</b><small>${day(x.createdAt)}, ${esc(x.level)}, ${x.offer ? "offer" : "no offer"}</small></span></button><button type="button" class="plain" data-del="${esc(x.id)}" aria-label="Delete the interview from ${day(x.createdAt)}">Delete</button></li>`).join("");
+}
+$("saved-list").addEventListener("click", async (e) => {
+  const b = e.target.closest("button");
+  if (!b || busy) return;
+  const { open, del } = b.dataset;
+  if (del && !confirm("Delete this saved interview? You can't get it back.")) return;
+  say("saved-msg", ""); b.disabled = true;
+  try {
+    const url = `/api/interviews/${encodeURIComponent(open || del)}`;
+    if (del) { await api({}, url, "DELETE"); await loadSaved(); }
+    else {
+      const x = await api(null, url);
+      if (live) return; // an interview started while this was loading
+      live = { id: open, report: x.report, answers: x.answers, firm: x.firm, savedAt: x.createdAt };
+      save(); drawReport();
+    }
+  } catch (err) { say("saved-msg", err.message); }
+  finally { b.disabled = false; }
+});
+
 $("again").addEventListener("click", () => { live = null; save(); show("lobby"); status(); });
 
 // ---------- Start: carry on after a refresh ----------

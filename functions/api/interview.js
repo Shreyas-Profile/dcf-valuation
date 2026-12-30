@@ -4,7 +4,8 @@
 // POST /api/interview { action: "answer", id, step, answer }    → { step, question } or { done: true, report }
 //
 // The server keeps each interview (question ids and marks) in D1 for a day, so the marking points never
-// reach the browser before the end and nobody can skip the limits. Answers themselves are not stored.
+// reach the browser before the end and nobody can skip the limits. Answers are only stored if a signed-in
+// person saves the interview (see functions/api/interviews).
 import { json, sameSite, db, randomId, currentUser, isAdmin } from "../../lib/auth.js";
 import { network, scramble } from "../../lib/limit.js";
 import { BANK, TOPICS, LEVELS, FIRMS, STYLES } from "../../lib/interview-bank.js";
@@ -23,7 +24,7 @@ const COUNTS = {
   5: { friendly: [3], realistic: [1, 3], tough: [1, 2, 3] },
   10: { friendly: [4, 7], realistic: [1, 4, 7], tough: [1, 3, 5, 7] },
 };
-const KEEP_MS = 24 * 3600_000;
+export const KEEP_MS = 24 * 3600_000;
 const FALLBACK_COST_USD = 0.01;   // counted when OpenRouter doesn't tell us the cost of a call
 const OPENER = "fit2"; // "Tell me about yourself."
 const DEFAULT_FIRM = "tarnbrook", DEFAULT_STYLE = "realistic";
@@ -35,7 +36,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 const spendKey = () => `interview-spend:${today().slice(0, 7)}`;
 
 let ready = false;
-async function store(env) {
+export async function store(env) {
   const DB = await db(env);
   if (!ready) {
     await DB.batch([
@@ -210,6 +211,32 @@ export async function askAI(env, prompt) {
 // ---------- Report ----------
 const NO_ANSWER = /^(i\s*(really\s*)?(don'?t|do not)\s*know|idk|no idea|not sure|pass|skip|dunno|n\/?a)[\s.!?]*$/i;
 
+// Would they get the job? The rule is the same for everyone and doesn't use the AI:
+// a score of 70 or more, and no more than 1 in 5 of the main questions marked under 40.
+const OFFER_SCORE = 70, WEAK = 40;
+const PLACE = { 1: "a spring week place", 2: "an internship", 3: "a full-time job" };
+
+function decide(data, score) {
+  const firm = FIRMS[data.firm || DEFAULT_FIRM].name, place = PLACE[data.level];
+  const main = data.items.filter((x) => !x.followUp);
+  const weak = main.filter((x) => x.score < WEAK).length;
+  const allowed = data.count / 5;
+  const offer = score >= OFFER_SCORE && weak <= allowed;
+  const close = !offer && score >= OFFER_SCORE - 10;
+  const title = offer ? "You'd get the offer" : close ? "Not this time, but close" : "You wouldn't get the offer yet";
+  const text = offer ? `${firm} would offer you ${place}. You scored ${score}, and the pass mark is ${OFFER_SCORE}.`
+    : score >= OFFER_SCORE ? `Your score of ${score} reaches the pass mark of ${OFFER_SCORE}, but ${weak} answers were very weak. ${firm} would worry about those gaps.`
+    : `${firm} wouldn't offer you ${place} this time. You scored ${score}, and the pass mark is ${OFFER_SCORE}.`;
+  const sorted = [...main].sort((a, b) => b.score - a.score);
+  const best = sorted[0], worst = sorted[sorted.length - 1];
+  const q = (x) => `"${fill(BY_ID[x.id].question, data.firm)}" (${x.score})`;
+  return {
+    offer, close, title, text,
+    best: best.score >= 50 ? q(best) : "",
+    worst: worst.score < best.score && worst.score < 85 ? q(worst) : "",
+  };
+}
+
 export function report(data) {
   const weight = (x) => (x.followUp ? 0.5 : 1); // follow-ups count half
   const avg = (list) => Math.round(list.reduce((s, x) => s + x.score * weight(x), 0) / list.reduce((s, x) => s + weight(x), 0));
@@ -223,7 +250,7 @@ export function report(data) {
     : score >= 25 ? "A start. Learn the example answers below, then try again."
     : "Early days. Read the guides and the example answers, then have another go.";
   return {
-    score, verdict, topics, level: LEVELS[data.level],
+    score, verdict, topics, level: LEVELS[data.level], decision: decide(data, score),
     items: data.items.map((x) => ({
       question: x.followUp || fill(BY_ID[x.id].question, data.firm), isFollowUp: !!x.followUp, topic: TOPICS[BY_ID[x.id].topic],
       score: x.score, good: x.good, improve: x.improve, example: x.followUp ? x.example : fill(BY_ID[x.id].answer, data.firm),
