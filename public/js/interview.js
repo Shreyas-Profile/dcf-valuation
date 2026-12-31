@@ -7,16 +7,17 @@ const LEVELS = [[1, "Spring week"], [2, "Internship"], [3, "Full-time"]];
 const COUNTS = [[5, "5 questions"], [10, "10 questions"]];
 const STYLES = [["friendly", "Friendly"], ["realistic", "Realistic"], ["tough", "Tough"]];
 const LIMITS = [[0, "No limit"], [180, "3 minutes"], [90, "90 seconds"]];
-// Made-up firms (the server has the same names in lib/interview-bank.js). c = brand colour, on the dark room.
+// Real companies to practise for (the server has the same list in lib/interview-bank.js). Names only: we have no
+// link with them, so no logos and no pretend employees.
 const FIRMS = {
-  tarnbrook: { name: "Tarnbrook Global", kind: "Large global bank", about: "Big cross-border deals, offices in 30 countries and a structured training programme.", who: "Alex Morgan", role: "Vice President", c: "#5b9dff",
-    mark: '<path d="M4 9h24v4.5H18.4V28h-4.8V13.5H4z"/><path d="M4 4h24v2.6H4z" opacity=".55"/>' },
-  larkholm: { name: "Larkholm Partners", kind: "Advisory boutique", about: "Only advises on mergers and acquisitions. Small teams, and juniors meet clients early.", who: "Sam Reid", role: "Director", c: "#e0b465",
-    mark: '<path d="M16 3 29 16 16 29 3 16zm0 5.2L8.200 16l7.800 7.800L23.800 16z" fill-rule="evenodd"/><path d="M14 11.500h3v6.500h4v2.700h-7z"/>' },
-  eskmoor: { name: "Eskmoor Capital", kind: "Private equity firm", about: "Buys mid-sized UK and European companies, helps them grow and sells them after about five years.", who: "Jo Bennett", role: "Principal", c: "#54cfa4",
-    mark: '<path d="M3 26 12.500 9l5 9 3-5L29 26z"/><circle cx="24" cy="7.500" r="3" opacity=".6"/>' },
+  goldman: { name: "Goldman Sachs", kind: "Global investment bank" },
+  jpmorgan: { name: "J.P. Morgan", kind: "Global investment bank" },
+  morganstanley: { name: "Morgan Stanley", kind: "Global investment bank" },
+  barclays: { name: "Barclays", kind: "British bank with a global investment bank" },
+  rothschild: { name: "Rothschild & Co", kind: "Advisory firm, known for mergers and acquisitions" },
 };
-const logo = (k) => `<svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor">${FIRMS[k].mark}</svg>`;
+const OLD_FIRMS = { tarnbrook: "Tarnbrook Global", larkholm: "Larkholm Partners", eskmoor: "Eskmoor Capital" }; // in interviews saved before 2027
+const firmName = (k) => FIRMS[k]?.name || OLD_FIRMS[k] || "Mock interview";
 const KEEP = "nsf-interview"; // this tab only, so a refresh doesn't lose the interview
 
 const SETUP = "nsf-interview-setup"; // the choices from last time
@@ -24,7 +25,7 @@ const SEEN = "nsf-interview-seen";   // questions this person has had lately, so
 
 const read = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } };
-const pick = { level: 1, count: 5, firm: "tarnbrook", style: "realistic", limit: 0, topics: ["accounting", "valuation", "fit"] };
+const pick = { level: 1, count: 5, firm: "goldman", style: "realistic", limit: 0, topics: ["accounting", "valuation", "fit"] };
 {
   const old = read(SETUP) || {};
   for (const [key, list] of [["level", LEVELS], ["count", COUNTS], ["style", STYLES], ["limit", LIMITS]]) if (list.some(([v]) => v === old[key])) pick[key] = old[key];
@@ -56,7 +57,7 @@ async function api(body, path = "/api/interview", method = "POST") {
 
 // ---------- Lobby ----------
 $("topics").innerHTML = TOPICS.map(([k, name]) => `<label class="topic"><input type="checkbox" value="${k}"${pick.topics.includes(k) ? " checked" : ""}>${esc(name)}</label>`).join("");
-$("firms").innerHTML = Object.entries(FIRMS).map(([k, f]) => `<label class="firm" style="--firm:${f.c}"><input type="radio" name="firm" value="${k}"${pick.firm === k ? " checked" : ""}><i>${logo(k)}</i><span><b>${esc(f.name)}</b><small>${esc(f.kind)}</small>${esc(f.about)}</span></label>`).join("");
+$("firms").innerHTML = Object.entries(FIRMS).map(([k, f]) => `<label class="firm"><input type="radio" name="firm" value="${k}"${pick.firm === k ? " checked" : ""}><b>${esc(f.name)}</b><small>${esc(f.kind)}</small></label>`).join("");
 $("firms").addEventListener("change", (e) => { pick.firm = e.target.value; write(SETUP, pick); });
 const chosen = () => [...$("topics").querySelectorAll("input:checked")].map((x) => x.value);
 function topicNote() {
@@ -119,13 +120,10 @@ $("setup").addEventListener("submit", async (e) => {
 
 // ---------- Room ----------
 function brand() {
-  const k = Object.hasOwn(FIRMS, live.firm ?? "") ? live.firm : "tarnbrook";
-  const f = FIRMS[k];
-  document.querySelector(".app").style.setProperty("--firm", f.c);
-  $("r-firm").innerHTML = `${logo(k)}<b>${esc(f.name)}</b><span>First-round interview</span>`;
-  $("r-wall").innerHTML = f.mark;
-  $("r-who").innerHTML = `<b>${esc(f.who)}</b> ${esc(f.role)} · AI interviewer`;
-  $("rep-firm").innerHTML = `${logo(k)}<b>${esc(f.name)}</b><span>Interview feedback</span>`;
+  const name = esc(firmName(live.firm));
+  $("r-firm").innerHTML = `<b>Practising for: ${name}</b>`;
+  $("r-who").innerHTML = `<b>AI interviewer</b> NorthStar Finance, not connected to ${name}`;
+  $("rep-firm").innerHTML = `<b>Practising for: ${name}</b>`;
 }
 
 function enter() {
@@ -229,7 +227,7 @@ function drawReport() {
     $("rep-decision").style.setProperty("--d", d.offer ? "var(--accent)" : d.close ? "#d98f1f" : "var(--down)");
     $("rep-decision").innerHTML = `<h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="${d.offer ? "m7.500 12.300 3 3 6-6.300" : d.close ? "M7.500 12h9" : "m8.500 8.500 7 7m0-7-7 7"}"/></svg>${esc(d.title)}</h2><p>${esc(d.text)}</p>
       ${d.best || d.worst ? `<dl>${d.best ? `<dt>Helped you most</dt><dd>${esc(d.best)}</dd>` : ""}${d.worst ? `<dt>${d.offer ? "Weakest answer" : "Held you back most"}</dt><dd>${esc(d.worst)}</dd>` : ""}</dl>` : ""}
-      <p class="note">This is for practice. Real firms also look at your CV, other rounds and who else applied.</p>`;
+      <p class="note">This is for practice, marked by an AI. We aren't connected to ${esc(firmName(live.firm))}. Real firms also look at your CV, other rounds and who else applied.</p>`;
   }
   drawSave();
   const C = 2 * Math.PI * 52;
@@ -280,7 +278,7 @@ async function loadSaved() {
   try { list = (await api(null, "/api/interviews")).interviews; } catch { return; } // the rest of the page still works
   $("saved").hidden = !list.length;
   $("saved-n").textContent = list.length;
-  $("saved-list").innerHTML = list.map((x) => `<li><button type="button" class="open" data-open="${esc(x.id)}"><i class="pt" style="font-style:normal;--c:${colour(x.score)}">${x.score}</i><span><b>${esc(FIRMS[x.firm]?.name || "Mock interview")}</b><small>${day(x.createdAt)}, ${esc(x.level)}, ${x.offer ? "offer" : "no offer"}</small></span></button><button type="button" class="plain" data-del="${esc(x.id)}" aria-label="Delete the interview from ${day(x.createdAt)}">Delete</button></li>`).join("");
+  $("saved-list").innerHTML = list.map((x) => `<li><button type="button" class="open" data-open="${esc(x.id)}"><i class="pt" style="font-style:normal;--c:${colour(x.score)}">${x.score}</i><span><b>${esc(firmName(x.firm))}</b><small>${day(x.createdAt)}, ${esc(x.level)}, ${x.offer ? "offer" : "no offer"}</small></span></button><button type="button" class="plain" data-del="${esc(x.id)}" aria-label="Delete the interview from ${day(x.createdAt)}">Delete</button></li>`).join("");
 }
 $("saved-list").addEventListener("click", async (e) => {
   const b = e.target.closest("button");

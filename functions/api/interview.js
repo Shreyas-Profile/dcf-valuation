@@ -8,7 +8,7 @@
 // person saves the interview (see functions/api/interviews).
 import { json, sameSite, db, randomId, currentUser, isAdmin } from "../../lib/auth.js";
 import { network, scramble } from "../../lib/limit.js";
-import { BANK, TOPICS, LEVELS, FIRMS, STYLES } from "../../lib/interview-bank.js";
+import { BANK, TOPICS, LEVELS, FIRMS, OLD_FIRMS, STYLES } from "../../lib/interview-bank.js";
 
 // ---------- Limits: change these numbers to allow more or fewer interviews ----------
 const PER_DAY_GUEST = 1;          // interviews a day without signing in
@@ -27,10 +27,11 @@ const COUNTS = {
 export const KEEP_MS = 24 * 3600_000;
 const FALLBACK_COST_USD = 0.01;   // counted when OpenRouter doesn't tell us the cost of a call
 const OPENER = "fit2"; // "Tell me about yourself."
-const DEFAULT_FIRM = "tarnbrook", DEFAULT_STYLE = "realistic";
+const DEFAULT_FIRM = "goldman", DEFAULT_STYLE = "realistic";
 const BY_ID = Object.fromEntries(BANK.map((x) => [x.id, x]));
 
-const fill = (text, firm) => text.replaceAll("{firm}", FIRMS[firm || DEFAULT_FIRM].name);
+const firmOf = (k) => FIRMS[k] || OLD_FIRMS[k] || FIRMS[DEFAULT_FIRM];
+const fill = (text, firm) => text.replaceAll("{firm}", firmOf(firm).name);
 const str = (v, n) => (typeof v === "string" ? v.trim().slice(0, n) : "");
 const today = () => new Date().toISOString().slice(0, 10);
 const spendKey = () => `interview-spend:${today().slice(0, 7)}`;
@@ -164,7 +165,7 @@ export function markPrompt(item, answer, level, wantsFollowUp, firm = DEFAULT_FI
   const raw = BY_ID[item.id];
   const parent = { ...raw, question: fill(raw.question, firm), points: raw.points.map((p) => fill(p, firm)), answer: fill(raw.answer, firm) };
   const lines = [`Level: ${LEVELS[level]}`, `Topic: ${TOPICS[parent.topic]}`, `Interviewer style: ${TONE[style]}`,
-    `The interview is at ${FIRMS[firm].name}, a made-up firm: ${FIRMS[firm].about}.`];
+    `The student is practising for an interview at ${firmOf(firm).name}, ${firmOf(firm).about}. This is a practice tool with no link to that company: don't speak for it, and don't state facts about it that aren't given here.`];
   if (item.followUp) {
     lines.push(`Earlier question: ${parent.question}`, `Follow-up question to mark: ${item.followUp}`,
       `Background on the earlier question: ${parent.answer}`);
@@ -214,19 +215,19 @@ const NO_ANSWER = /^(i\s*(really\s*)?(don'?t|do not)\s*know|idk|no idea|not sure
 // Would they get the job? The rule is the same for everyone and doesn't use the AI:
 // a score of 70 or more, and no more than 1 in 5 of the main questions marked under 40.
 const OFFER_SCORE = 70, WEAK = 40;
-const PLACE = { 1: "a spring week place", 2: "an internship", 3: "a full-time job" };
+const PLACE = { 1: "spring week", 2: "internship", 3: "full-time job" };
 
 function decide(data, score) {
-  const firm = FIRMS[data.firm || DEFAULT_FIRM].name, place = PLACE[data.level];
+  const what = `this practice interview for a ${firmOf(data.firm).name} ${PLACE[data.level]}`;
   const main = data.items.filter((x) => !x.followUp);
   const weak = main.filter((x) => x.score < WEAK).length;
   const allowed = data.count / 5;
   const offer = score >= OFFER_SCORE && weak <= allowed;
   const close = !offer && score >= OFFER_SCORE - 10;
   const title = offer ? "You'd get the offer" : close ? "Not this time, but close" : "You wouldn't get the offer yet";
-  const text = offer ? `${firm} would offer you ${place}. You scored ${score}, and the pass mark is ${OFFER_SCORE}.`
-    : score >= OFFER_SCORE ? `Your score of ${score} reaches the pass mark of ${OFFER_SCORE}, but ${weak} answers were very weak. ${firm} would worry about those gaps.`
-    : `${firm} wouldn't offer you ${place} this time. You scored ${score}, and the pass mark is ${OFFER_SCORE}.`;
+  const text = offer ? `You passed ${what}. You scored ${score}, and the pass mark is ${OFFER_SCORE}.`
+    : score >= OFFER_SCORE ? `Your score of ${score} reaches the pass mark of ${OFFER_SCORE}, but ${weak} answers were very weak. Gaps like that can cost you the offer, so you didn't pass ${what}.`
+    : `You didn't pass ${what}. You scored ${score}, and the pass mark is ${OFFER_SCORE}.`;
   const sorted = [...main].sort((a, b) => b.score - a.score);
   const best = sorted[0], worst = sorted[sorted.length - 1];
   const q = (x) => `"${fill(BY_ID[x.id].question, data.firm)}" (${x.score})`;
