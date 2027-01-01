@@ -190,7 +190,7 @@ async function give(text) {
   if (busy || !live) return;
   setBusy(true); say("room-msg", "");
   try {
-    const next = await api({ action: "answer", id: live.id, step: live.step, answer: text });
+    const next = await api({ action: "answer", id: live.id, step: live.step, answer: text, earlier: live.answers.slice(0, live.step).map((x) => x || "") });
     live.answers[live.step] = text;
     live.draft = "";
     if (next.done) return finish(next.report);
