@@ -8,7 +8,7 @@ const SECURITY = {
   "Content-Security-Policy": "frame-ancestors 'none'; base-uri 'self'; object-src 'none'",
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "strict-origin-when-cross-origin",
-  "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+  "Permissions-Policy": "camera=(), microphone=(self), geolocation=()",
 };
 
 export async function onRequest({ request, next }) {

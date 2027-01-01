@@ -1,4 +1,6 @@
 // The mock interview room: lobby → room → report. Questions and marks come from /api/interview.
+import { canListen, listen, addUp, tips } from "./speech.js?v=1";
+
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -118,6 +120,41 @@ $("setup").addEventListener("submit", async (e) => {
   if (!live) status();
 });
 
+// ---------- Speaking ----------
+let mic = null; // the microphone, while it's on
+const MIC_NOTE = canListen ? "Your browser turns your speech into text, which may use Google or Apple. We never get the sound." : "To speak your answers, open this page in Chrome, Edge or Safari.";
+
+function micOff() { mic?.stop(); }
+
+function micOn() {
+  const before = $("a").value.trim();
+  const join = (text) => `${before}${before && text ? " " : ""}${before ? text : text.charAt(0).toUpperCase() + text.slice(1)}`.slice(0, 3000);
+  const mine = live, step = live.step;
+  $("mic").classList.add("on"); $("mic").setAttribute("aria-pressed", "true");
+  $("mic-t").textContent = "Stop speaking"; $("mic-note").textContent = "Listening. Start talking.";
+  $("a").readOnly = true; say("room-msg", "");
+  mic = listen({
+    onText(text) {
+      $("a").value = join(text); $("a").scrollTop = 1e6;
+      $("mic-note").textContent = "Listening. Press stop to check or change the words.";
+      count(); mine.draft = $("a").value; save();
+    },
+    onEnd(stats, problem) {
+      mic = null;
+      if (stats.words) { mine.speech ||= []; mine.speech[step] = addUp([mine.speech[step], stats]); }
+      save();
+      $("mic").classList.remove("on"); $("mic").setAttribute("aria-pressed", "false");
+      $("mic-t").textContent = $("a").value.trim() ? "Speak some more" : "Speak your answer"; $("mic-note").textContent = MIC_NOTE;
+      $("a").readOnly = busy;
+      if (problem) say("room-msg", problem);
+    },
+  });
+}
+$("mic").hidden = !canListen;
+$("mic-note").textContent = MIC_NOTE;
+$("mic").addEventListener("click", () => (mic ? micOff() : busy || !live || micOn()));
+document.addEventListener("visibilitychange", () => { if (document.hidden) micOff(); }); // never listen in the background
+
 // ---------- Room ----------
 function brand() {
   const name = esc(firmName(live.firm));
@@ -138,6 +175,7 @@ function ask() {
   $("r-kind").textContent = live.isFollowUp ? "Follow-up question" : live.topic;
   if (live.qid) write(SEEN, [...(read(SEEN) || []).filter((x) => x !== live.qid), live.qid].slice(-45));
   $("a").value = live.draft || "";
+  $("mic-t").textContent = live.draft ? "Speak some more" : "Speak your answer";
   count();
   say("room-msg", "");
   setBusy(false);
@@ -173,7 +211,7 @@ function ask() {
 
 function count() {
   const n = $("a").value.length;
-  $("r-len").textContent = `${n} / 1500`;
+  $("r-len").textContent = `${n} / 3000`;
   $("send").disabled = busy || !$("a").value.trim();
 }
 $("a").addEventListener("input", () => { count(); live.draft = $("a").value; save(); });
@@ -181,16 +219,17 @@ $("a").addEventListener("input", () => { count(); live.draft = $("a").value; sav
 function setBusy(on) {
   busy = on;
   $("stage").classList.toggle("busy", on);
-  $("a").readOnly = on; $("skip").disabled = on; $("leave").disabled = on;
+  $("a").readOnly = on; $("skip").disabled = on; $("leave").disabled = on; $("mic").disabled = on;
   $("send").textContent = on ? "The interviewer is taking notes…" : "Give answer";
   count();
 }
 
 async function give(text) {
   if (busy || !live) return;
+  micOff();
   setBusy(true); say("room-msg", "");
   try {
-    const next = await api({ action: "answer", id: live.id, step: live.step, answer: text, earlier: live.answers.slice(0, live.step).map((x) => x || "") });
+    const next = await api({ action: "answer", id: live.id, step: live.step, answer: text, earlier: live.answers.slice(0, live.step).map((x) => x || ""), spoken: !!live.speech?.[live.step] });
     live.answers[live.step] = text;
     live.draft = "";
     if (next.done) return finish(next.report);
@@ -205,6 +244,7 @@ async function give(text) {
 $("ans").addEventListener("submit", (e) => { e.preventDefault(); const t = $("a").value.trim(); if (t) give(t); });
 $("skip").addEventListener("click", () => give(""));
 $("leave").addEventListener("click", () => {
+  micOff();
   if (!confirm("Leave this interview? You won't get a score.")) return;
   clearInterval(timer); clearInterval(typing);
   live = null; save(); show("lobby"); status();
@@ -213,7 +253,8 @@ $("leave").addEventListener("click", () => {
 // ---------- Report ----------
 function finish(r) {
   clearInterval(timer); clearInterval(typing); setBusy(false);
-  live = { id: live.id, report: r, answers: live.answers, firm: live.firm };
+  const said = addUp(live.speech || []);
+  live = { id: live.id, report: r, answers: live.answers, firm: live.firm, speech: said.words ? said : undefined };
   save();
   drawReport();
 }
@@ -235,6 +276,10 @@ function drawReport() {
     <div><p>${esc(r.verdict)}</p><span>${esc(r.level)} level</span></div>`;
   $("rep-topics").hidden = r.topics.length < 2;
   $("rep-topics").innerHTML = `<h2>Score by topic</h2>` + r.topics.map((t) => `<div class="tb" style="--w:${t.score}%;--c:${colour(t.score)}"><span>${esc(t.topic)}</span><b>${t.score}</b><i></i></div>`).join("");
+  $("rep-speech").hidden = !live.speech;
+  if (live.speech) {
+    $("rep-speech").innerHTML = `<h2>How you spoke</h2><dl class="sp">${tips(live.speech).map(([h, t]) => `<dt>${esc(h)}</dt><dd>${esc(t)}</dd>`).join("")}</dl><p class="note">These are only tips and don't change your score. Browsers tidy up speech, so we can miss some "um"s and stutters.</p>`;
+  }
   $("rep-items").innerHTML = r.items.map((x, i) => `<details class="qa" style="--c:${colour(x.score)}"${i === 0 ? " open" : ""}>
     <summary><span><small>${x.isFollowUp ? "Follow-up" : esc(x.topic)}</small>${esc(x.question)}</span><i class="pt" style="font-style:normal" aria-label="${x.score} out of 100">${x.score}</i></summary>
     <div class="in">
@@ -262,7 +307,7 @@ async function saveInterview() {
   if (!mine?.report || mine.savedAt) return;
   say("save-msg", ""); $("save").disabled = true; $("save").textContent = "Saving…";
   try {
-    const s = await api({ id: mine.id, answers: mine.report.items.map((_, i) => mine.answers[i] || "") }, "/api/interviews");
+    const s = await api({ id: mine.id, answers: mine.report.items.map((_, i) => mine.answers[i] || ""), speech: mine.speech }, "/api/interviews");
     mine.savedAt = s.createdAt;
     if (live === mine) save();
     loadSaved();
@@ -292,7 +337,7 @@ $("saved-list").addEventListener("click", async (e) => {
     else {
       const x = await api(null, url);
       if (live) return; // an interview started while this was loading
-      live = { id: open, report: x.report, answers: x.answers, firm: x.firm, savedAt: x.createdAt };
+      live = { id: open, report: x.report, answers: x.answers, firm: x.firm, speech: x.speech, savedAt: x.createdAt };
       save(); drawReport();
     }
   } catch (err) { say("saved-msg", err.message); }

@@ -77,6 +77,17 @@
   .acts { display: flex; gap: 8px; margin-top: 10px; }
   .acts .main { flex: 1; }
 
+  .mic { width: 100%; min-height: 48px; margin-top: 8px; display: flex; align-items: center; justify-content: center; gap: 9px; border: 1px solid var(--accent); border-radius: 14px; background: var(--accent-soft); color: var(--text); font: 600 15px Inter, sans-serif; cursor: pointer; }
+  .mic svg { color: var(--accent); }
+  .mic:disabled { opacity: .5; cursor: default; }
+  .mic.on { border-color: var(--down); background: color-mix(in srgb, var(--down) 12%, var(--surface)); }
+  .mic.on svg { color: var(--down); animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .35; } }
+  .mic-note { text-align: center; margin: 7px 0 0; }
+  .sp { margin: 0; font-size: 14.5px; line-height: 1.5; }
+  .sp dt { font-weight: 700; font-size: 13px; color: var(--muted); }
+  .sp dd { margin: 1px 0 10px; }
+
   /* Report */
   .total { display: grid; grid-template-columns: 116px 1fr; gap: 18px; align-items: center; }
   .ring { position: relative; width: 116px; height: 116px; }
@@ -123,7 +134,7 @@
   .qa .ex { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--accent-soft); }
   .qa .in .ex h3 { margin-top: 0; color: var(--accent); }
   .h { font-size: 17px; font-weight: 700; margin: 22px 0 10px; }
-  @media (prefers-reduced-motion: reduce) { .scene .head, .stage.busy .pen { animation: none; } .prog i { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .scene .head, .stage.busy .pen, .mic.on svg { animation: none; } .prog i { transition: none; } }
 </style>
 <link rel="stylesheet" href="/css/theme.css?v=2">
 </head>
@@ -135,7 +146,7 @@
       <a class="back" href="/" aria-label="Back to home"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></a>
       <div class="head-text"><h1>Mock interview room</h1></div>
     </header>
-    <p class="lede">Practise for spring weeks and investment banking interviews. The interviewer asks one question at a time and may follow up on what you say. At the end you get a score out of 100, find out if you'd get the offer, and see feedback on every answer.</p>
+    <p class="lede">Practise for spring weeks and investment banking interviews. The interviewer asks one question at a time and may follow up on what you say. You can speak your answers or type them. At the end you get a score out of 100, find out if you'd get the offer, and see feedback on every answer.</p>
     <details class="card saved" id="saved" hidden>
       <summary><h2>Your saved interviews</h2><span id="saved-n"></span></summary>
       <ul id="saved-list"></ul>
@@ -192,8 +203,10 @@
       <div class="say" aria-live="polite"><div class="kind" id="r-kind"></div><p id="r-q" tabindex="-1"></p></div>
     </div>
     <form class="ans" id="ans">
-      <label for="a">Your answer <span id="r-len">0 / 1500</span></label>
-      <textarea id="a" maxlength="1500" placeholder="Answer as if you were in the room" autocomplete="off"></textarea>
+      <label for="a">Your answer <span id="r-len">0 / 3000</span></label>
+      <textarea id="a" maxlength="3000" placeholder="Answer as if you were in the room" autocomplete="off"></textarea>
+      <button class="mic" type="button" id="mic" aria-pressed="false" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.500" width="6" height="11.500" rx="3"/><path d="M5 11.500a7 7 0 0 0 14 0M12 18.500v3"/></svg><span id="mic-t">Speak your answer</span></button>
+      <p class="note mic-note" id="mic-note"></p>
       <div class="acts"><button class="plain" type="button" id="skip">I don't know</button><button class="main" id="send" type="submit" disabled>Give answer</button></div>
       <p class="msg" id="room-msg" role="alert" hidden></p>
     </form>
@@ -207,12 +220,13 @@
     <div class="card total" id="rep-total"></div>
     <div id="rep-save"><a class="main" id="save-in" href="/signin?next=/interview" hidden>Sign in to save this interview</a><button class="main" id="save" type="button" hidden>Save this interview</button><p class="under" id="save-ok" role="status" hidden></p><p class="msg" id="save-msg" role="alert" hidden></p></div>
     <div class="card" id="rep-topics"></div>
+    <div class="card" id="rep-speech" hidden></div>
     <h2 class="h">Your answers</h2>
     <div id="rep-items"></div>
     <button class="main" id="again" type="button" style="margin-top:8px">Do another interview</button>
     <p class="under"><a href="/guides">Read the finance guides</a> or <a href="/dcf">practise a real valuation</a></p>
   </section>
 </div>
-<script type="module" src="/js/interview.js?v=5"></script>
+<script type="module" src="/js/interview.js?v=6"></script>
 </body>
 </html>
