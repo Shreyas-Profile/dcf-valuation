@@ -101,7 +101,7 @@ async function status() {
     $("go").disabled = !!s.closed;
     const guest = !s.signedIn && s.signedInPerDay > s.perDay;
     const more = guest ? ` <a href="/signin">Sign in</a> to get ${s.signedInPerDay} a day.` : "";
-    $("left").innerHTML = s.closed ? (guest && s.left === 0 ? `<a href="/signin">Sign in</a>` : "") : `${s.left} mock interview${s.left === 1 ? "" : "s"} left today.${more}`;
+    $("left").innerHTML = s.unlimited && !s.closed ? "Unlimited interviews on your account." : s.closed ? (guest && s.left === 0 ? `<a href="/signin">Sign in</a>` : "") : `${s.left} mock interview${s.left === 1 ? "" : "s"} left today.${more}`;
   } catch (e) { say("lobby-msg", e.message); }
 }
 

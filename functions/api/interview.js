@@ -13,9 +13,9 @@ import { BANK, TOPICS, LEVELS, FIRMS, OLD_FIRMS, STYLES } from "../../lib/interv
 // ---------- Limits: change these numbers to allow more or fewer interviews ----------
 const PER_DAY_GUEST = 1;          // interviews a day without signing in
 const PER_DAY_SIGNED_IN = 3;      // interviews a day when signed in
-const PER_DAY_EVERYONE = 20;      // interviews a day across the whole site
-const PER_DAY_PREVIEW = 10;       // on the test (preview) site, so we can try it properly
-const MONTHLY_BUDGET_USD = 5;     // hard stop: no more AI interviews this month after this much is spent
+const PER_DAY_EVERYONE = 100;     // interviews a day across the whole site (not counting the founders')
+const MONTHLY_BUDGET_USD = 5;     // hard stop for everybody, founders too, after this much is spent in a month
+// The founders (ADMIN_EMAILS, checked on the server against their Google sign-in) have no daily limit.
 
 const MODEL = "anthropic/claude-haiku-5.5";
 export const MAX_ANSWER = 3000; // about 3 minutes of talking
@@ -65,11 +65,10 @@ async function who(env, request) {
   const day = today();
   const ip = network(request.headers.get("CF-Connecting-IP") || "local");
   const code = await scramble(user ? `${day}|user|${user.id}` : `${day}|${ip}`, env.OPENROUTER_API_KEY);
-  const preview = new URL(request.url).hostname.endsWith(".dcf-valuation.pages.dev");
   const admin = isAdmin(env, user);
   return {
-    signedIn: !!user, admin, key: `interview:${code}`,
-    perDay: admin ? PER_DAY_EVERYONE : preview ? PER_DAY_PREVIEW : user ? PER_DAY_SIGNED_IN : PER_DAY_GUEST,
+    signedIn: !!user, unlimited: admin, key: `interview:${code}`,
+    perDay: user ? PER_DAY_SIGNED_IN : PER_DAY_GUEST,
   };
 }
 
@@ -90,6 +89,7 @@ const BUDGET = "The interview room has reached its limit for this month. It open
 
 function blocked(me, u) {
   if (u.usd >= MONTHLY_BUDGET_USD) return BUDGET;
+  if (me.unlimited) return null;
   if (u.mine >= me.perDay) return personMessage(me);
   if (u.everyone >= PER_DAY_EVERYONE) return BUSY;
   return null;
@@ -100,10 +100,12 @@ async function countInterview(DB, me) {
   const day = today();
   const over = blocked(me, await usage(DB, me));
   if (over) return over;
+  if (me.unlimited) return null; // and it doesn't use up a place for anyone else
   const bump = (key) => DB.prepare("INSERT INTO ai_usage (day, key, n) VALUES (?, ?, 1) ON CONFLICT(day, key) DO UPDATE SET n = n + 1 RETURNING n").bind(day, key);
-  const [mine, all] = await DB.batch([bump(me.key), bump("interview:everyone"), DB.prepare("DELETE FROM ai_usage WHERE day < ?").bind(day)]);
+  // Their own count goes first, so refused tries can never use up everyone else's places.
+  const [mine] = await DB.batch([bump(me.key), DB.prepare("DELETE FROM ai_usage WHERE day < ?").bind(day)]);
   if (mine.results[0].n > me.perDay) return personMessage(me);
-  if (all.results[0].n > PER_DAY_EVERYONE) return BUSY;
+  if ((await bump("interview:everyone").first()).n > PER_DAY_EVERYONE) return BUSY;
   return null;
 }
 
@@ -280,7 +282,7 @@ export async function onRequestGet({ request, env }) {
     const me = await who(env, request);
     const u = await usage(DB, me);
     await DB.prepare("DELETE FROM interviews WHERE created_at < ?").bind(Date.now() - KEEP_MS).run();
-    return json(200, { left: Math.max(0, me.perDay - u.mine), perDay: me.perDay, signedIn: me.signedIn, signedInPerDay: PER_DAY_SIGNED_IN, closed: blocked(me, u) });
+    return json(200, { unlimited: me.unlimited, left: Math.max(0, me.perDay - u.mine), perDay: me.perDay, signedIn: me.signedIn, signedInPerDay: PER_DAY_SIGNED_IN, closed: blocked(me, u) });
   } catch (e) {
     console.log("interview status error", String(e).slice(0, 200));
     return json(503, { error: "The interview room is closed right now. Try again later." });
@@ -315,9 +317,9 @@ async function start(DB, env, request, body) {
   const seen = (Array.isArray(body.seen) ? body.seen : []).slice(0, 200).filter((x) => typeof x === "string");
   if (!topics.length) return json(400, { error: "Pick at least one type of question." });
   if (!Object.hasOwn(LEVELS, level) || !Object.hasOwn(COUNTS, count)) return json(400, { error: "Bad request." });
-  if (tooManyStarts(request.headers.get("CF-Connecting-IP") || "local")) return json(429, { error: "You've started a lot of interviews. Try again in an hour." });
-
   const me = await who(env, request);
+  if (!me.unlimited && tooManyStarts(request.headers.get("CF-Connecting-IP") || "local")) return json(429, { error: "You've started a lot of interviews. Try again in an hour." });
+
   const over = blocked(me, await usage(DB, me));
   if (over) return json(429, { error: over });
 
